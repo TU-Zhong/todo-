@@ -8,6 +8,7 @@ import javafx.scene.control.Alert.AlertType;
 
 import java.awt.Color;
 import java.awt.EventQueue;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.MenuItem;
 import java.awt.CheckboxMenuItem;
@@ -52,15 +53,19 @@ public class NotificationHelper {
                     trayIcon = new TrayIcon(image, "Todo - 任务管理");
                     trayIcon.setImageAutoSize(true);
 
+                    Font cjkFont = new Font("Microsoft YaHei", Font.PLAIN, 12);
+
                     PopupMenu menu = new PopupMenu();
 
                     MenuItem showItem = new MenuItem("显示窗口");
+                    showItem.setFont(cjkFont);
                     showItem.addActionListener(e -> Platform.runLater(onShowWindow));
                     menu.add(showItem);
 
                     menu.addSeparator();
 
                     autoStartItem.setState(isAutoStartEnabled.getAsBoolean());
+                    autoStartItem.setFont(cjkFont);
                     autoStartItem.addItemListener(e -> {
                         boolean enabled = e.getStateChange() == ItemEvent.SELECTED;
                         onToggleAutoStart.accept(enabled);
@@ -70,6 +75,7 @@ public class NotificationHelper {
                     menu.addSeparator();
 
                     MenuItem exitItem = new MenuItem("退出");
+                    exitItem.setFont(cjkFont);
                     exitItem.addActionListener(e -> onExit.run());
                     menu.add(exitItem);
 
