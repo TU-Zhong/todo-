@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.todo.controller.MainController"
+            prefWidth="900" prefHeight="600">
+
+    <!-- ===== 左侧导航栏 ===== -->
+    <left>
+        <VBox spacing="12" style="-fx-background-color: #f0f0f0; -fx-padding: 16;" prefWidth="160">
+            <Label text="视图切换" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+            <Button text="每日视图" fx:id="dailyViewBtn" maxWidth="Infinity"
+                    onAction="#switchToDailyView"
+                    style="-fx-background-color: #4a90d9; -fx-text-fill: white;"/>
+            <Button text="每周视图" fx:id="weeklyViewBtn" maxWidth="Infinity"
+                    onAction="#switchToWeeklyView"/>
+
+            <Separator/>
+
+            <Label text="选择日期" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+            <DatePicker fx:id="datePicker" maxWidth="Infinity"
+                        onAction="#onDateChanged"/>
+
+            <Separator/>
+
+            <Label fx:id="viewInfoLabel" style="-fx-font-size: 12px; -fx-text-fill: #666;" wrapText="true"/>
+        </VBox>
+    </left>
+
+    <!-- ===== 右侧详情面板 ===== -->
+    <right>
+        <VBox spacing="12" style="-fx-background-color: #f8f8f8; -fx-padding: 16;" prefWidth="280"
+              fx:id="detailPanel">
+            <Label text="任务详情" style="-fx-font-weight: bold; -fx-font-size: 16px;"/>
+
+            <Label text="标题"/>
+            <TextField fx:id="detailTitle" promptText="任务标题"/>
+
+            <Label text="安排日期"/>
+            <DatePicker fx:id="detailScheduledTime" maxWidth="Infinity"/>
+
+            <Label text="截止日期（可选）"/>
+            <DatePicker fx:id="detailDeadline" maxWidth="Infinity"/>
+
+            <Label text="备注"/>
+            <TextArea fx:id="detailNotes" promptText="任务备注..." prefHeight="120" wrapText="true"/>
+
+            <Button text="保存修改" maxWidth="Infinity" onAction="#saveTaskDetail"
+                    style="-fx-background-color: #5cb85c; -fx-text-fill: white;"/>
+            <Button text="删除任务" maxWidth="Infinity" onAction="#deleteTask"
+                    style="-fx-background-color: #d9534f; -fx-text-fill: white;"/>
+        </VBox>
+    </right>
+
+    <!-- ===== 中部任务列表 ===== -->
+    <center>
+        <VBox spacing="8" style="-fx-padding: 16;">
+            <Label text="任务列表" style="-fx-font-weight: bold; -fx-font-size: 16px;"/>
+
+            <ListView fx:id="taskListView" VBox.vgrow="ALWAYS"/>
+
+            <HBox spacing="8">
+                <TextField fx:id="newTaskInput" promptText="输入新任务标题..." HBox.hgrow="ALWAYS"/>
+                <Button text="新增" onAction="#addTask"
+                        style="-fx-background-color: #5cb85c; -fx-text-fill: white;"/>
+            </HBox>
+        </VBox>
+    </center>
+
+</BorderPane>
