@@ -163,11 +163,17 @@ public class MainController implements Initializable {
         LocalDate reminderDate = reminderDatePicker.getValue();
         Integer reminderHour = reminderHourCombo.getValue();
         Integer reminderMinute = reminderMinuteCombo.getValue();
+        LocalDateTime newReminder = null;
         if (reminderDate != null && reminderHour != null && reminderMinute != null) {
-            selectedTask.setReminderDateTime(LocalDateTime.of(reminderDate, LocalTime.of(reminderHour, reminderMinute)));
-        } else {
-            selectedTask.setReminderDateTime(null);
+            newReminder = LocalDateTime.of(reminderDate, LocalTime.of(reminderHour, reminderMinute));
         }
+
+        // Reset notified flag when reminder time changes
+        LocalDateTime oldReminder = selectedTask.getReminderDateTime();
+        if (!java.util.Objects.equals(oldReminder, newReminder)) {
+            selectedTask.setReminderNotified(false);
+        }
+        selectedTask.setReminderDateTime(newReminder);
 
         storage.save(allTasks);
         refreshTaskList();
