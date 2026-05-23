@@ -4,6 +4,7 @@ import com.todo.model.Task;
 import com.todo.storage.TaskStorage;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -32,10 +33,14 @@ public class ReminderService {
     }
 
     private void checkReminders() {
-        LocalDateTime now = LocalDateTime.now();
-        boolean changed = false;
-        synchronized (allTasks) {
-            for (Task task : allTasks) {
+        try {
+            LocalDateTime now = LocalDateTime.now();
+            boolean changed = false;
+            List<Task> snapshot;
+            synchronized (allTasks) {
+                snapshot = new ArrayList<>(allTasks);
+            }
+            for (Task task : snapshot) {
                 if (!task.isReminderNotified()
                         && task.getReminderDateTime() != null
                         && !task.getReminderDateTime().isAfter(now)) {
@@ -45,8 +50,12 @@ public class ReminderService {
                 }
             }
             if (changed) {
-                storage.save(allTasks);
+                synchronized (allTasks) {
+                    storage.save(allTasks);
+                }
             }
+        } catch (Exception e) {
+            System.err.println("[Todo] 提醒轮询异常: " + e.getMessage());
         }
     }
 
