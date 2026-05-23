@@ -1,6 +1,7 @@
 package com.todo.model;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class Task {
@@ -10,6 +11,8 @@ public class Task {
     private LocalDate deadline;
     private boolean isCompleted;
     private String notes;
+    private LocalDateTime reminderDateTime;
+    private boolean reminderNotified;
 
     public Task() {
         this.id = UUID.randomUUID().toString();
@@ -18,6 +21,8 @@ public class Task {
         this.deadline = null;
         this.isCompleted = false;
         this.notes = "";
+        this.reminderDateTime = null;
+        this.reminderNotified = false;
     }
 
     public Task(String title) {
@@ -42,4 +47,10 @@ public class Task {
 
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
+
+    public LocalDateTime getReminderDateTime() { return reminderDateTime; }
+    public void setReminderDateTime(LocalDateTime reminderDateTime) { this.reminderDateTime = reminderDateTime; }
+
+    public boolean isReminderNotified() { return reminderNotified; }
+    public void setReminderNotified(boolean reminderNotified) { this.reminderNotified = reminderNotified; }
 }
