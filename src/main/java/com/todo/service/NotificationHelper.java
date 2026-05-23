@@ -6,6 +6,8 @@ import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 
+import java.awt.Color;
+import java.awt.Graphics;
 import java.awt.MenuItem;
 import java.awt.CheckboxMenuItem;
 import java.awt.PopupMenu;
@@ -13,6 +15,7 @@ import java.awt.SystemTray;
 import java.awt.Toolkit;
 import java.awt.TrayIcon;
 import java.awt.event.ItemEvent;
+import java.awt.image.BufferedImage;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
@@ -41,12 +44,7 @@ public class NotificationHelper {
             return;
         }
         try {
-            java.awt.Image image = Toolkit.getDefaultToolkit()
-                    .getImage(getClass().getResource("/icon.png"));
-            if (image.getWidth(null) < 0) {
-                image = Toolkit.getDefaultToolkit()
-                        .createImage(new byte[0]);
-            }
+            java.awt.Image image = loadTrayImage();
             trayIcon = new TrayIcon(image, "Todo - 任务管理");
             trayIcon.setImageAutoSize(true);
 
@@ -95,6 +93,22 @@ public class NotificationHelper {
             alert.setContentText(content);
             alert.show();
         });
+    }
+
+    private java.awt.Image loadTrayImage() {
+        java.awt.Image image = Toolkit.getDefaultToolkit()
+                .getImage(getClass().getResource("/icon.png"));
+        if (image.getWidth(null) > 0) {
+            return image;
+        }
+        BufferedImage bi = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+        Graphics g = bi.createGraphics();
+        g.setColor(new Color(74, 144, 217));
+        g.fillRect(0, 0, 16, 16);
+        g.setColor(Color.WHITE);
+        g.drawString("T", 4, 13);
+        g.dispose();
+        return bi;
     }
 
     public void removeTray() {
