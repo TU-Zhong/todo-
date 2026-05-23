@@ -7,6 +7,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 
 import java.awt.Color;
+import java.awt.EventQueue;
 import java.awt.Graphics;
 import java.awt.MenuItem;
 import java.awt.CheckboxMenuItem;
@@ -16,6 +17,7 @@ import java.awt.Toolkit;
 import java.awt.TrayIcon;
 import java.awt.event.ItemEvent;
 import java.awt.image.BufferedImage;
+import java.lang.reflect.InvocationTargetException;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
@@ -44,38 +46,43 @@ public class NotificationHelper {
             return;
         }
         try {
-            java.awt.Image image = loadTrayImage();
-            trayIcon = new TrayIcon(image, "Todo - 任务管理");
-            trayIcon.setImageAutoSize(true);
+            EventQueue.invokeAndWait(() -> {
+                try {
+                    java.awt.Image image = loadTrayImage();
+                    trayIcon = new TrayIcon(image, "Todo - 任务管理");
+                    trayIcon.setImageAutoSize(true);
 
-            PopupMenu menu = new PopupMenu();
+                    PopupMenu menu = new PopupMenu();
 
-            MenuItem showItem = new MenuItem("显示窗口");
-            showItem.addActionListener(e -> Platform.runLater(onShowWindow));
-            menu.add(showItem);
+                    MenuItem showItem = new MenuItem("显示窗口");
+                    showItem.addActionListener(e -> Platform.runLater(onShowWindow));
+                    menu.add(showItem);
 
-            menu.addSeparator();
+                    menu.addSeparator();
 
-            autoStartItem.setState(isAutoStartEnabled.getAsBoolean());
-            autoStartItem.addItemListener(e -> {
-                boolean enabled = e.getStateChange() == ItemEvent.SELECTED;
-                onToggleAutoStart.accept(enabled);
+                    autoStartItem.setState(isAutoStartEnabled.getAsBoolean());
+                    autoStartItem.addItemListener(e -> {
+                        boolean enabled = e.getStateChange() == ItemEvent.SELECTED;
+                        onToggleAutoStart.accept(enabled);
+                    });
+                    menu.add(autoStartItem);
+
+                    menu.addSeparator();
+
+                    MenuItem exitItem = new MenuItem("退出");
+                    exitItem.addActionListener(e -> onExit.run());
+                    menu.add(exitItem);
+
+                    trayIcon.setPopupMenu(menu);
+                    trayIcon.addActionListener(e -> Platform.runLater(onShowWindow));
+
+                    SystemTray.getSystemTray().add(trayIcon);
+                } catch (Exception e) {
+                    System.err.println("[Todo] 托盘创建失败: " + e.getMessage());
+                }
             });
-            menu.add(autoStartItem);
-
-            menu.addSeparator();
-
-            MenuItem exitItem = new MenuItem("退出");
-            exitItem.addActionListener(e -> onExit.run());
-            menu.add(exitItem);
-
-            trayIcon.setPopupMenu(menu);
-
-            trayIcon.addActionListener(e -> Platform.runLater(onShowWindow));
-
-            SystemTray.getSystemTray().add(trayIcon);
-        } catch (Exception ignored) {
-            // System tray unavailable
+        } catch (InvocationTargetException | InterruptedException e) {
+            System.err.println("[Todo] AWT线程初始化失败: " + e.getMessage());
         }
     }
 
@@ -96,10 +103,12 @@ public class NotificationHelper {
     }
 
     private java.awt.Image loadTrayImage() {
-        java.awt.Image image = Toolkit.getDefaultToolkit()
-                .getImage(getClass().getResource("/icon.png"));
-        if (image.getWidth(null) > 0) {
-            return image;
+        java.net.URL iconUrl = getClass().getResource("/icon.png");
+        if (iconUrl != null) {
+            java.awt.Image image = Toolkit.getDefaultToolkit().getImage(iconUrl);
+            if (image.getWidth(null) > 0) {
+                return image;
+            }
         }
         BufferedImage bi = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
         Graphics g = bi.createGraphics();
