@@ -55,6 +55,13 @@
             <Label text="截止日期（可选）"/>
             <DatePicker fx:id="detailDeadline" maxWidth="Infinity"/>
 
+            <Label text="提醒时间（可选）"/>
+            <HBox spacing="8">
+                <DatePicker fx:id="reminderDatePicker" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                <ComboBox fx:id="reminderHourCombo" prefWidth="70" promptText="时"/>
+                <ComboBox fx:id="reminderMinuteCombo" prefWidth="70" promptText="分"/>
+            </HBox>
+
             <Label text="备注"/>
             <TextArea fx:id="detailNotes" promptText="任务备注..." prefHeight="120" wrapText="true"/>
 

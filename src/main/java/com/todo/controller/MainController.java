@@ -12,6 +12,8 @@ import javafx.scene.layout.VBox;
 import java.net.URL;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -32,6 +34,9 @@ public class MainController implements Initializable {
     @FXML private DatePicker detailScheduledTime;
     @FXML private DatePicker detailDeadline;
     @FXML private TextArea detailNotes;
+    @FXML private DatePicker reminderDatePicker;
+    @FXML private ComboBox<Integer> reminderHourCombo;
+    @FXML private ComboBox<Integer> reminderMinuteCombo;
 
     private TaskStorage storage;
     private List<Task> allTasks;
@@ -53,6 +58,7 @@ public class MainController implements Initializable {
         });
 
         updateViewStyle();
+        initializeReminderControls();
         refreshTaskList();
     }
 
@@ -148,6 +154,17 @@ public class MainController implements Initializable {
         selectedTask.setScheduledTime(detailScheduledTime.getValue());
         selectedTask.setDeadline(detailDeadline.getValue());
         selectedTask.setNotes(detailNotes.getText());
+
+        // Build reminderDateTime from DatePicker + hour/minute ComboBoxes
+        LocalDate reminderDate = reminderDatePicker.getValue();
+        Integer reminderHour = reminderHourCombo.getValue();
+        Integer reminderMinute = reminderMinuteCombo.getValue();
+        if (reminderDate != null && reminderHour != null && reminderMinute != null) {
+            selectedTask.setReminderDateTime(LocalDateTime.of(reminderDate, LocalTime.of(reminderHour, reminderMinute)));
+        } else {
+            selectedTask.setReminderDateTime(null);
+        }
+
         storage.save(allTasks);
         refreshTaskList();
     }
@@ -173,6 +190,17 @@ public class MainController implements Initializable {
         detailScheduledTime.setValue(task.getScheduledTime());
         detailDeadline.setValue(task.getDeadline());
         detailNotes.setText(task.getNotes());
+
+        LocalDateTime reminder = task.getReminderDateTime();
+        if (reminder != null) {
+            reminderDatePicker.setValue(reminder.toLocalDate());
+            reminderHourCombo.setValue(reminder.getHour());
+            reminderMinuteCombo.setValue(reminder.getMinute());
+        } else {
+            reminderDatePicker.setValue(null);
+            reminderHourCombo.setValue(null);
+            reminderMinuteCombo.setValue(null);
+        }
     }
 
     private void clearDetailPanel() {
@@ -181,6 +209,20 @@ public class MainController implements Initializable {
         detailScheduledTime.setValue(null);
         detailDeadline.setValue(null);
         detailNotes.clear();
+        reminderDatePicker.setValue(null);
+        reminderHourCombo.setValue(null);
+        reminderMinuteCombo.setValue(null);
+    }
+
+    // ===== 提醒控件 =====
+
+    private void initializeReminderControls() {
+        for (int i = 0; i < 24; i++) {
+            reminderHourCombo.getItems().add(i);
+        }
+        for (int i = 0; i < 60; i++) {
+            reminderMinuteCombo.getItems().add(i);
+        }
     }
 
     // ===== 自定义 ListCell =====
