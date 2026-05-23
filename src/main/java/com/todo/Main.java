@@ -1,5 +1,7 @@
 package com.todo;
 
+import com.todo.controller.MainController;
+
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -10,9 +12,13 @@ public class Main extends Application {
 
     @Override
     public void start(Stage primaryStage) throws Exception {
-        Parent root = FXMLLoader.load(getClass().getResource("/main.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/main.fxml"));
+        Parent root = loader.load();
+        MainController controller = loader.getController();
+
         primaryStage.setTitle("Todo - 任务管理");
         primaryStage.setScene(new Scene(root));
+        primaryStage.setOnCloseRequest(e -> controller.shutdown());
         primaryStage.show();
     }
 
