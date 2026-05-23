@@ -8,7 +8,6 @@ import javafx.scene.control.Alert.AlertType;
 
 import java.awt.Color;
 import java.awt.EventQueue;
-import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.MenuItem;
 import java.awt.CheckboxMenuItem;
@@ -38,7 +37,7 @@ public class NotificationHelper {
         this.onExit = onExit;
         this.isAutoStartEnabled = isAutoStartEnabled;
         this.onToggleAutoStart = onToggleAutoStart;
-        this.autoStartItem = new CheckboxMenuItem("开机自启");
+        this.autoStartItem = new CheckboxMenuItem("Launch on Startup");
         initTray();
     }
 
@@ -50,22 +49,18 @@ public class NotificationHelper {
             EventQueue.invokeAndWait(() -> {
                 try {
                     java.awt.Image image = loadTrayImage();
-                    trayIcon = new TrayIcon(image, "Todo - 任务管理");
+                    trayIcon = new TrayIcon(image, "Todo");
                     trayIcon.setImageAutoSize(true);
-
-                    Font cjkFont = new Font("Microsoft YaHei", Font.PLAIN, 12);
 
                     PopupMenu menu = new PopupMenu();
 
-                    MenuItem showItem = new MenuItem("显示窗口");
-                    showItem.setFont(cjkFont);
+                    MenuItem showItem = new MenuItem("Show Window");
                     showItem.addActionListener(e -> Platform.runLater(onShowWindow));
                     menu.add(showItem);
 
                     menu.addSeparator();
 
                     autoStartItem.setState(isAutoStartEnabled.getAsBoolean());
-                    autoStartItem.setFont(cjkFont);
                     autoStartItem.addItemListener(e -> {
                         boolean enabled = e.getStateChange() == ItemEvent.SELECTED;
                         onToggleAutoStart.accept(enabled);
@@ -74,8 +69,7 @@ public class NotificationHelper {
 
                     menu.addSeparator();
 
-                    MenuItem exitItem = new MenuItem("退出");
-                    exitItem.setFont(cjkFont);
+                    MenuItem exitItem = new MenuItem("Exit");
                     exitItem.addActionListener(e -> onExit.run());
                     menu.add(exitItem);
 
@@ -84,11 +78,11 @@ public class NotificationHelper {
 
                     SystemTray.getSystemTray().add(trayIcon);
                 } catch (Exception e) {
-                    System.err.println("[Todo] 托盘创建失败: " + e.getMessage());
+                    System.err.println("[Todo] Tray init failed: " + e.getMessage());
                 }
             });
         } catch (InvocationTargetException | InterruptedException e) {
-            System.err.println("[Todo] AWT线程初始化失败: " + e.getMessage());
+            System.err.println("[Todo] AWT thread init failed: " + e.getMessage());
         }
     }
 
@@ -96,7 +90,7 @@ public class NotificationHelper {
         String content = formatContent(task);
 
         if (trayIcon != null) {
-            trayIcon.displayMessage("任务提醒", content, TrayIcon.MessageType.INFO);
+            trayIcon.displayMessage("Task Reminder", content, TrayIcon.MessageType.INFO);
         }
 
         Platform.runLater(() -> {
