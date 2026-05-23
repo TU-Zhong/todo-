@@ -2,3 +2,5 @@ todo-app.jar
 target/
 todo-data.json
 dependency-reduced-pom.xml
+dist/
+Todo.zip
