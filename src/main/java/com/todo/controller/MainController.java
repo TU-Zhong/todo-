@@ -1,6 +1,7 @@
 package com.todo.controller;
 
 import com.todo.model.Task;
+import com.todo.service.NotificationHelper;
 import com.todo.service.ReminderService;
 import com.todo.storage.TaskStorage;
 
@@ -44,6 +45,7 @@ public class MainController implements Initializable {
     private Task selectedTask;
     private ViewMode currentView = ViewMode.DAILY;
     private ReminderService reminderService;
+    private NotificationHelper notifier;
 
     private static final String ACTIVE_BTN_STYLE = "-fx-background-color: #4a90d9; -fx-text-fill: white;";
     private static final String INACTIVE_BTN_STYLE = "";
@@ -62,9 +64,6 @@ public class MainController implements Initializable {
         updateViewStyle();
         initializeReminderControls();
         refreshTaskList();
-
-        reminderService = new ReminderService(storage, allTasks);
-        reminderService.start();
     }
 
     // ===== 视图切换 =====
@@ -230,9 +229,18 @@ public class MainController implements Initializable {
         }
     }
 
+    public void setNotificationHelper(NotificationHelper notifier) {
+        this.notifier = notifier;
+        this.reminderService = new ReminderService(storage, allTasks, notifier);
+        this.reminderService.start();
+    }
+
     public void shutdown() {
         if (reminderService != null) {
             reminderService.shutdown();
+        }
+        if (notifier != null) {
+            notifier.removeTray();
         }
     }
 

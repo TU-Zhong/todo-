@@ -6,15 +6,33 @@ import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 
+import java.awt.MenuItem;
+import java.awt.CheckboxMenuItem;
+import java.awt.PopupMenu;
 import java.awt.SystemTray;
 import java.awt.Toolkit;
 import java.awt.TrayIcon;
+import java.awt.event.ItemEvent;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 public class NotificationHelper {
 
     private TrayIcon trayIcon;
+    private final CheckboxMenuItem autoStartItem;
+    private final Runnable onShowWindow;
+    private final Runnable onExit;
+    private final BooleanSupplier isAutoStartEnabled;
+    private final Consumer<Boolean> onToggleAutoStart;
 
-    public NotificationHelper() {
+    public NotificationHelper(Runnable onShowWindow, Runnable onExit,
+                              BooleanSupplier isAutoStartEnabled,
+                              Consumer<Boolean> onToggleAutoStart) {
+        this.onShowWindow = onShowWindow;
+        this.onExit = onExit;
+        this.isAutoStartEnabled = isAutoStartEnabled;
+        this.onToggleAutoStart = onToggleAutoStart;
+        this.autoStartItem = new CheckboxMenuItem("开机自启");
         initTray();
     }
 
@@ -29,11 +47,37 @@ public class NotificationHelper {
                 image = Toolkit.getDefaultToolkit()
                         .createImage(new byte[0]);
             }
-            trayIcon = new TrayIcon(image, "Todo 提醒");
+            trayIcon = new TrayIcon(image, "Todo - 任务管理");
             trayIcon.setImageAutoSize(true);
+
+            PopupMenu menu = new PopupMenu();
+
+            MenuItem showItem = new MenuItem("显示窗口");
+            showItem.addActionListener(e -> Platform.runLater(onShowWindow));
+            menu.add(showItem);
+
+            menu.addSeparator();
+
+            autoStartItem.setState(isAutoStartEnabled.getAsBoolean());
+            autoStartItem.addItemListener(e -> {
+                boolean enabled = e.getStateChange() == ItemEvent.SELECTED;
+                onToggleAutoStart.accept(enabled);
+            });
+            menu.add(autoStartItem);
+
+            menu.addSeparator();
+
+            MenuItem exitItem = new MenuItem("退出");
+            exitItem.addActionListener(e -> onExit.run());
+            menu.add(exitItem);
+
+            trayIcon.setPopupMenu(menu);
+
+            trayIcon.addActionListener(e -> Platform.runLater(onShowWindow));
+
             SystemTray.getSystemTray().add(trayIcon);
         } catch (Exception ignored) {
-            // System tray unavailable, degrade to alert-only
+            // System tray unavailable
         }
     }
 
@@ -51,6 +95,12 @@ public class NotificationHelper {
             alert.setContentText(content);
             alert.show();
         });
+    }
+
+    public void removeTray() {
+        if (trayIcon != null) {
+            SystemTray.getSystemTray().remove(trayIcon);
+        }
     }
 
     private String formatContent(Task task) {

@@ -1,8 +1,11 @@
 package com.todo;
 
 import com.todo.controller.MainController;
+import com.todo.service.AutoStartHelper;
+import com.todo.service.NotificationHelper;
 
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -16,9 +19,35 @@ public class Main extends Application {
         Parent root = loader.load();
         MainController controller = loader.getController();
 
+        NotificationHelper notifier = new NotificationHelper(
+                () -> {
+                    primaryStage.show();
+                    primaryStage.toFront();
+                },
+                () -> {
+                    controller.shutdown();
+                    Platform.exit();
+                    System.exit(0);
+                },
+                AutoStartHelper::isEnabled,
+                enabled -> {
+                    if (enabled) {
+                        AutoStartHelper.enable();
+                    } else {
+                        AutoStartHelper.disable();
+                    }
+                });
+
+        controller.setNotificationHelper(notifier);
+
+        Platform.setImplicitExit(false);
+        primaryStage.setOnCloseRequest(e -> {
+            e.consume();
+            primaryStage.hide();
+        });
+
         primaryStage.setTitle("Todo - 任务管理");
         primaryStage.setScene(new Scene(root));
-        primaryStage.setOnCloseRequest(e -> controller.shutdown());
         primaryStage.show();
     }
 

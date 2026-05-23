@@ -16,10 +16,10 @@ public class ReminderService {
     private final List<Task> allTasks;
     private final NotificationHelper notifier;
 
-    public ReminderService(TaskStorage storage, List<Task> allTasks) {
+    public ReminderService(TaskStorage storage, List<Task> allTasks, NotificationHelper notifier) {
         this.storage = storage;
         this.allTasks = allTasks;
-        this.notifier = new NotificationHelper();
+        this.notifier = notifier;
         this.scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "reminder-poller");
             t.setDaemon(true);
