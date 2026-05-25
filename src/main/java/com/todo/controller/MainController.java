@@ -17,7 +17,11 @@ import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
+import javafx.geometry.Pos;
+import javafx.scene.control.ButtonType;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.net.URL;
@@ -513,8 +517,15 @@ public class MainController implements Initializable {
                 btn.setOnAction(e -> {
                     Assignee a = getTableView().getItems().get(getIndex());
                     if (selectedTask != null) {
-                        selectedTask.getAssignees().remove(a);
-                        refreshAssigneeTable();
+                        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+                        confirm.setTitle("确认删除");
+                        confirm.setHeaderText("确定要删除责任人「" + a.getName() + "」吗？");
+                        confirm.showAndWait().ifPresent(response -> {
+                            if (response == ButtonType.OK) {
+                                selectedTask.getAssignees().remove(a);
+                                refreshAssigneeTable();
+                            }
+                        });
                     }
                 });
             }
@@ -522,52 +533,112 @@ public class MainController implements Initializable {
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
                 setGraphic(empty ? null : btn);
+                setAlignment(Pos.CENTER);
             }
         });
         deleteCol.setPrefWidth(45);
+        deleteCol.setStyle("-fx-alignment: CENTER;");
         deleteCol.setResizable(false);
 
         assigneeTableView.getColumns().addAll(nameCol, respCol, deadlineCol, completedCol, deleteCol);
         assigneeTableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         assigneeTableView.setEditable(true);
 
-        // Detail preview label between table and inline add row
-        Label detailPreview = new Label();
-        detailPreview.setStyle("-fx-padding: 6 8; -fx-background-color: #f0f8ff; -fx-border-color: #4a90d9; -fx-border-radius: 3; -fx-background-radius: 3; -fx-font-size: 12px;");
-        detailPreview.setVisible(false);
-        detailPreview.setMaxWidth(Double.MAX_VALUE);
-        detailPreview.setWrapText(true);
+        // Clean editable detail area (TextArea styled without border, blue left bar)
+        HBox detailContainer = new HBox();
+        Region leftBar = new Region();
+        leftBar.setPrefWidth(3);
+        leftBar.setMinWidth(3);
+        leftBar.setStyle("-fx-background-color: #4a90d9;");
+        TextArea detailArea = new TextArea();
+        detailArea.setStyle("-fx-background-color: #f0f8ff; -fx-border-width: 0; -fx-font-size: 12px;");
+        detailArea.setPrefHeight(50);
+        detailArea.setWrapText(true);
+        detailArea.setVisible(false);
+        detailContainer.getChildren().addAll(leftBar, detailArea);
+        HBox.setHgrow(detailArea, javafx.scene.layout.Priority.ALWAYS);
 
         VBox assigneeVBox = (VBox) assigneeTableView.getParent();
-        assigneeVBox.getChildren().add(1, detailPreview);
+        assigneeVBox.getChildren().add(1, detailContainer);
 
-        // Cell click → update detail preview
+        // Track current edit state for auto-save
+        final Assignee[] editingAssignee = {null};
+        final String[] editingField = {null};
+
+        // Save button below the detail area
+        Button saveDetailBtn = new Button("保存");
+        saveDetailBtn.setStyle("-fx-background-color: #4a90d9; -fx-text-fill: white; -fx-font-size: 11px;");
+        saveDetailBtn.setVisible(false);
+        saveDetailBtn.setOnAction(e -> {
+            if (editingAssignee[0] != null && editingField[0] != null) {
+                saveAssigneeField(editingAssignee[0], editingField[0], detailArea.getText());
+                refreshAssigneeTable();
+                detailArea.setVisible(false);
+                saveDetailBtn.setVisible(false);
+                editingAssignee[0] = null;
+                editingField[0] = null;
+            }
+        });
+        assigneeVBox.getChildren().add(2, saveDetailBtn);
+
+        // Cell click → auto-save previous + show new content
         assigneeTableView.getSelectionModel().setCellSelectionEnabled(true);
         assigneeTableView.getFocusModel().focusedCellProperty().addListener((obs, oldCell, newCell) -> {
             if (newCell.getRow() < 0 || newCell.getTableColumn() == completedCol || newCell.getTableColumn() == deleteCol) {
-                detailPreview.setVisible(false);
                 return;
             }
+            // Auto-save previous edit
+            if (editingAssignee[0] != null && editingField[0] != null && !detailArea.getText().isEmpty()) {
+                saveAssigneeField(editingAssignee[0], editingField[0], detailArea.getText());
+                refreshAssigneeTable();
+            }
+
             Assignee item = assigneeTableView.getItems().get(newCell.getRow());
-            if (item == null) {
-                detailPreview.setVisible(false);
-                return;
-            }
-            String colName = newCell.getTableColumn().getText();
+            if (item == null) return;
+
             String value;
+            String field;
             if (newCell.getTableColumn() == nameCol) {
                 value = item.getName();
+                field = "name";
             } else if (newCell.getTableColumn() == respCol) {
                 value = item.getResponsibility();
+                field = "responsibility";
             } else if (newCell.getTableColumn() == deadlineCol) {
-                value = item.getDeadline() != null ? item.getDeadline().toString() : "无";
+                value = item.getDeadline() != null ? item.getDeadline().toString() : "";
+                field = "deadline";
             } else {
-                detailPreview.setVisible(false);
                 return;
             }
-            detailPreview.setText(colName + ": " + value);
-            detailPreview.setVisible(true);
+
+            detailArea.setText(value);
+            detailArea.setVisible(true);
+            saveDetailBtn.setVisible(true);
+            editingAssignee[0] = item;
+            editingField[0] = field;
         });
+    }
+
+    private void saveAssigneeField(Assignee a, String field, String value) {
+        if (a == null || field == null) return;
+        switch (field) {
+            case "name":
+                a.setName(value.trim());
+                break;
+            case "responsibility":
+                a.setResponsibility(value.trim());
+                break;
+            case "deadline":
+                if (value != null && !value.trim().isEmpty()) {
+                    try {
+                        a.setDeadline(LocalDate.parse(value.trim()));
+                    } catch (Exception ignored) {
+                    }
+                } else {
+                    a.setDeadline(null);
+                }
+                break;
+        }
     }
 
     private void refreshAssigneeTable() {
