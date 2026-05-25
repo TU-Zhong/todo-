@@ -676,8 +676,8 @@ public class MainController implements Initializable {
         // No table-level click handler — each cell handles its own click via onAssigneeCellClick
 
         // Click on inline add fields → also show in shared area
-        assigneeNameField.setOnMouseClicked(e -> showInlineFieldInDetail("姓名", assigneeNameField.getText(), null));
-        assigneeRespField.setOnMouseClicked(e -> showInlineFieldInDetail("事项", assigneeRespField.getText(), null));
+        assigneeNameField.setOnMousePressed(e -> showInlineFieldInDetail("姓名", assigneeNameField.getText(), null));
+        assigneeRespField.setOnMousePressed(e -> showInlineFieldInDetail("事项", assigneeRespField.getText(), null));
         javafx.event.EventHandler<javafx.scene.input.MouseEvent> deadlineClickHandler = e -> {
             LocalDate d = assigneeDeadlineDatePicker.getValue();
             Integer h = assigneeDeadlineHourCombo.getValue();
@@ -688,9 +688,9 @@ public class MainController implements Initializable {
             }
             showInlineFieldInDetail("截止", val, null);
         };
-        assigneeDeadlineDatePicker.setOnMouseClicked(deadlineClickHandler);
-        assigneeDeadlineHourCombo.setOnMouseClicked(deadlineClickHandler);
-        assigneeDeadlineMinuteCombo.setOnMouseClicked(deadlineClickHandler);
+        assigneeDeadlineDatePicker.setOnMousePressed(deadlineClickHandler);
+        assigneeDeadlineHourCombo.setOnMousePressed(deadlineClickHandler);
+        assigneeDeadlineMinuteCombo.setOnMousePressed(deadlineClickHandler);
     }
 
     private void hideDetailArea() {
