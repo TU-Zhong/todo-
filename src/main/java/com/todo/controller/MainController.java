@@ -397,11 +397,7 @@ public class MainController implements Initializable {
         syncPushBtn.setDisable(true);
         String result = com.todo.sync.SyncService.push();
         syncPushBtn.setDisable(false);
-        syncSettingsBtn.setText(result.startsWith("推送成功") ? "已推送 ✓" : "失败 ✗");
-        new Thread(() -> {
-            try { Thread.sleep(2000); } catch (Exception ignored) {}
-            javafx.application.Platform.runLater(() -> syncSettingsBtn.setText("同步设置"));
-        }).start();
+        showSyncResult("推送", result);
     }
 
     @FXML
@@ -412,11 +408,17 @@ public class MainController implements Initializable {
         if (result.startsWith("拉取成功")) {
             reloadFromSync();
         }
-        syncSettingsBtn.setText(result.startsWith("拉取成功") ? "已拉取 ✓" : "失败 ✗");
-        new Thread(() -> {
-            try { Thread.sleep(2000); } catch (Exception ignored) {}
-            javafx.application.Platform.runLater(() -> syncSettingsBtn.setText("同步设置"));
-        }).start();
+        showSyncResult("拉取", result);
+    }
+
+    private void showSyncResult(String action, String result) {
+        boolean ok = result.contains("成功");
+        Alert.AlertType type = ok ? Alert.AlertType.INFORMATION : Alert.AlertType.ERROR;
+        Alert alert = new Alert(type);
+        alert.setTitle(action);
+        alert.setHeaderText(ok ? action + "成功 ✓" : action + "失败 ✗");
+        alert.setContentText(result);
+        alert.show();
     }
 
     public void shutdown() {
