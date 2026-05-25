@@ -395,38 +395,27 @@ public class MainController implements Initializable {
     @FXML
     private void doQuickPush() {
         syncPushBtn.setDisable(true);
+        String result = com.todo.sync.SyncService.push();
+        syncPushBtn.setDisable(false);
+        syncSettingsBtn.setText(result.startsWith("推送成功") ? "已推送 ✓" : "失败 ✗");
         new Thread(() -> {
-            // Ensure config is synced from dialog
-            String result = com.todo.sync.SyncService.push();
-            javafx.application.Platform.runLater(() -> {
-                syncPushBtn.setDisable(false);
-                System.out.println("[Sync] Push result: " + result);
-                syncSettingsBtn.setText(result.startsWith("推送成功") ? "已推送 ✓" : "失败 ✗");
-                new Thread(() -> {
-                    try { Thread.sleep(2000); } catch (Exception ignored) {}
-                    javafx.application.Platform.runLater(() -> syncSettingsBtn.setText("同步设置"));
-                }).start();
-            });
+            try { Thread.sleep(2000); } catch (Exception ignored) {}
+            javafx.application.Platform.runLater(() -> syncSettingsBtn.setText("同步设置"));
         }).start();
     }
 
     @FXML
     private void doQuickPull() {
         syncPullBtn.setDisable(true);
+        String result = com.todo.sync.SyncService.pull();
+        syncPullBtn.setDisable(false);
+        if (result.startsWith("拉取成功")) {
+            reloadFromSync();
+        }
+        syncSettingsBtn.setText(result.startsWith("拉取成功") ? "已拉取 ✓" : "失败 ✗");
         new Thread(() -> {
-            String result = com.todo.sync.SyncService.pull();
-            javafx.application.Platform.runLater(() -> {
-                syncPullBtn.setDisable(false);
-                System.out.println("[Sync] Pull result: " + result);
-                if (result.startsWith("拉取成功")) {
-                    reloadFromSync();
-                }
-                syncSettingsBtn.setText(result.startsWith("拉取成功") ? "已拉取 ✓" : "失败 ✗");
-                new Thread(() -> {
-                    try { Thread.sleep(2000); } catch (Exception ignored) {}
-                    javafx.application.Platform.runLater(() -> syncSettingsBtn.setText("同步设置"));
-                }).start();
-            });
+            try { Thread.sleep(2000); } catch (Exception ignored) {}
+            javafx.application.Platform.runLater(() -> syncSettingsBtn.setText("同步设置"));
         }).start();
     }
 
