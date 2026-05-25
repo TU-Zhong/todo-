@@ -503,7 +503,7 @@ public class MainController implements Initializable {
         deadlineCol.setPrefWidth(65);
 
         TableColumn<Assignee, Boolean> completedCol = new TableColumn<>("✓");
-        completedCol.setCellValueFactory(new PropertyValueFactory<>("isCompleted"));
+        completedCol.setCellValueFactory(new PropertyValueFactory<>("completed"));
         completedCol.setCellFactory(CheckBoxTableCell.forTableColumn(completedCol));
         completedCol.setOnEditCommit(e -> e.getRowValue().setCompleted(e.getNewValue()));
         completedCol.setPrefWidth(30);
