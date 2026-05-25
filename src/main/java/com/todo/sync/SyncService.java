@@ -36,6 +36,7 @@ public class SyncService {
     }
 
     public static void onDataChanged() {
+        ensureSyncRepo();
         try {
             Files.createDirectories(SYNC_DIR);
             Files.copy(DATA_FILE, SYNC_DATA_FILE, StandardCopyOption.REPLACE_EXISTING);
@@ -48,8 +49,8 @@ public class SyncService {
 
     public static String push() {
         if (!checkConfigured()) return "请先配置远程仓库";
+        ensureSyncRepo();
         try {
-            // Pull first to avoid non-fast-forward errors
             String url = buildAuthUrl();
             try {
                 runGit("pull", url, config.getBranch(), "--allow-unrelated-histories", "-X", "ours");
@@ -68,6 +69,7 @@ public class SyncService {
 
     public static String pull() {
         if (!checkConfigured()) return "请先配置远程仓库";
+        ensureSyncRepo();
         try {
             String url = buildAuthUrl();
             String result = runGit("pull", url, config.getBranch(), "--allow-unrelated-histories");
