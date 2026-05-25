@@ -641,7 +641,7 @@ public class MainController implements Initializable {
         leftBar.setStyle("-fx-background-color: #4a90d9;");
         detailArea = new TextArea();
         detailArea.setStyle("-fx-background-color: #f0f8ff; -fx-border-width: 0; -fx-font-size: 12px;");
-        detailArea.setPrefHeight(50);
+        detailArea.setPrefHeight(125);
         detailArea.setWrapText(true);
         detailContainer.getChildren().addAll(leftBar, detailArea);
         HBox.setHgrow(detailArea, Priority.ALWAYS);
