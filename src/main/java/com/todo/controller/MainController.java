@@ -179,9 +179,29 @@ public class MainController implements Initializable {
     @FXML
     private void saveTaskDetail() {
         if (selectedTask == null) return;
-        selectedTask.setTitle(detailTitle.getText().trim());
-        selectedTask.setScheduledTime(detailScheduledTime.getValue());
-        selectedTask.setDeadline(detailDeadline.getValue());
+
+        String title = detailTitle.getText().trim();
+        if (title.isEmpty()) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("校验失败");
+            alert.setHeaderText("标题不能为空");
+            alert.show();
+            return;
+        }
+
+        LocalDate scheduled = detailScheduledTime.getValue();
+        LocalDate deadline = detailDeadline.getValue();
+        if (deadline != null && scheduled != null && deadline.isBefore(scheduled)) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("校验失败");
+            alert.setHeaderText("截止日期不能早于安排日期");
+            alert.show();
+            return;
+        }
+
+        selectedTask.setTitle(title);
+        selectedTask.setScheduledTime(scheduled);
+        selectedTask.setDeadline(deadline);
         selectedTask.setNotes(detailNotes.getText());
 
         // Build reminderDateTime from DatePicker + hour/minute ComboBoxes
