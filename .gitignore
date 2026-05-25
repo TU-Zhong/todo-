@@ -4,3 +4,5 @@ todo-data.json
 dependency-reduced-pom.xml
 dist/
 Todo.zip
+todo-data.json.bak.*
+todo-data.json.tmp
