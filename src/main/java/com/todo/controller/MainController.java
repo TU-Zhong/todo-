@@ -678,6 +678,7 @@ public class MainController implements Initializable {
     private void hideDetailArea() {
         detailContainer.setVisible(false);
         saveDetailBtn.setVisible(false);
+        clearInlineHighlight();
         activeRow[0] = -1;
         activeCol[0] = null;
         editingAssignee[0] = null;
@@ -690,6 +691,8 @@ public class MainController implements Initializable {
             saveAssigneeField(editingAssignee[0], editingField[0], detailArea.getText());
             refreshAssigneeTable();
         }
+        clearInlineHighlight();
+        highlightInlineField(editingAssignee[0] == null ? label : null);
         detailArea.setText(value != null ? value : "");
         detailContainer.setVisible(true);
         saveDetailBtn.setVisible(true);
@@ -699,7 +702,21 @@ public class MainController implements Initializable {
         editingField[0] = label.equals("姓名") ? "name" : label.equals("事项") ? "responsibility" : "deadline";
     }
 
+    private void highlightInlineField(String field) {
+        String hStyle = "-fx-border-color: #4a90d9; -fx-border-width: 2;";
+        if ("姓名".equals(field)) assigneeNameField.setStyle(hStyle);
+        else if ("事项".equals(field)) assigneeRespField.setStyle(hStyle);
+        else if ("截止".equals(field)) assigneeDeadlineDatePicker.setStyle(hStyle);
+    }
+
+    private void clearInlineHighlight() {
+        assigneeNameField.setStyle("");
+        assigneeRespField.setStyle("");
+        assigneeDeadlineDatePicker.setStyle("");
+    }
+
     private void onAssigneeCellClick(TableCell<Assignee, ?> cell) {
+        clearInlineHighlight();
         int row = cell.getIndex();
         if (row < 0 || row >= assigneeTableView.getItems().size()) return;
 
