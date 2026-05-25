@@ -1,5 +1,6 @@
 package com.todo.service;
 
+import com.todo.model.Assignee;
 import com.todo.model.Task;
 import com.todo.storage.TaskStorage;
 
@@ -47,6 +48,17 @@ public class ReminderService {
                     notifier.show(task);
                     task.setReminderNotified(true);
                     changed = true;
+                }
+                for (Assignee assignee : task.getAssignees()) {
+                    if (assignee.getDeadline() != null
+                            && !assignee.isReminderNotified()) {
+                        LocalDateTime deadlineTime = LocalDateTime.of(assignee.getDeadline(), java.time.LocalTime.of(9, 0));
+                        if (!deadlineTime.isAfter(now)) {
+                            notifier.show(task, assignee);
+                            assignee.setReminderNotified(true);
+                            changed = true;
+                        }
+                    }
                 }
             }
             if (changed) {

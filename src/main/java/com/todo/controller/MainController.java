@@ -144,6 +144,10 @@ public class MainController implements Initializable {
         } else {
             clearDetailPanel();
         }
+
+        if (showingCompleted) {
+            refreshCompletedView();
+        }
     }
 
     private List<Task> filterTasks() {
@@ -318,6 +322,47 @@ public class MainController implements Initializable {
         }
         if (notifier != null) {
             notifier.removeTray();
+        }
+    }
+
+    // ===== 已完成视图 =====
+
+    @FXML
+    private void toggleCompletedView() {
+        showingCompleted = !showingCompleted;
+        if (showingCompleted) {
+            taskListContainer.setVisible(false);
+            completedListContainer.setVisible(true);
+            completedViewBtn.setText("返回任务");
+            completedViewBtn.setStyle("-fx-background-color: #4a90d9; -fx-text-fill: white;");
+            refreshCompletedView();
+        } else {
+            taskListContainer.setVisible(true);
+            completedListContainer.setVisible(false);
+            completedViewBtn.setText("已完成项目");
+            completedViewBtn.setStyle("-fx-background-color: #5bc0de; -fx-text-fill: white;");
+        }
+    }
+
+    private void refreshCompletedView() {
+        List<Task> completed = filterCompletedTasks();
+        completedTableView.setItems(FXCollections.observableArrayList(completed));
+    }
+
+    private List<Task> filterCompletedTasks() {
+        LocalDate date = datePicker.getValue();
+        if (currentView == ViewMode.DAILY) {
+            return allTasks.stream()
+                    .filter(t -> t.isCompleted() && t.getScheduledTime().equals(date))
+                    .collect(Collectors.toList());
+        } else {
+            LocalDate weekStart = date.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
+            LocalDate weekEnd = weekStart.plusDays(6);
+            return allTasks.stream()
+                    .filter(t -> t.isCompleted()
+                            && !t.getScheduledTime().isBefore(weekStart)
+                            && !t.getScheduledTime().isAfter(weekEnd))
+                    .collect(Collectors.toList());
         }
     }
 

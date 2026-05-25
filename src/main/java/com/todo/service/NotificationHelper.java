@@ -1,5 +1,6 @@
 package com.todo.service;
 
+import com.todo.model.Assignee;
 import com.todo.model.Task;
 
 import javafx.application.Platform;
@@ -96,6 +97,24 @@ public class NotificationHelper {
         Platform.runLater(() -> {
             Alert alert = new Alert(AlertType.INFORMATION);
             alert.setTitle("任务提醒");
+            alert.setHeaderText(task.getTitle());
+            alert.setContentText(content);
+            alert.show();
+        });
+    }
+
+    public void show(Task task, Assignee assignee) {
+        String content = "任务「" + task.getTitle() + "」\n"
+                + "责任人「" + assignee.getName() + "」的截止日期已到\n"
+                + "负责事项: " + assignee.getResponsibility();
+
+        if (trayIcon != null) {
+            trayIcon.displayMessage("责任人提醒", content, TrayIcon.MessageType.INFO);
+        }
+
+        Platform.runLater(() -> {
+            Alert alert = new Alert(AlertType.INFORMATION);
+            alert.setTitle("责任人提醒");
             alert.setHeaderText(task.getTitle());
             alert.setContentText(content);
             alert.show();
