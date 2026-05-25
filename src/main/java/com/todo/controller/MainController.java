@@ -802,7 +802,7 @@ public class MainController implements Initializable {
             field = "responsibility";
         } else if (col == deadlineCol) {
             LocalDateTime dl = item.getDeadline();
-            value = dl != null ? dl.toLocalDate() + " " + String.format("%02d:%02d", dl.getHour(), dl.getMinute()) : "";
+            value = dl != null ? dl.toString() : "";
             field = "deadline";
         } else {
             return;
