@@ -131,9 +131,14 @@ public class SyncService {
     }
 
     private static String runGit(String... args) throws IOException, InterruptedException {
-        String[] cmd = new String[args.length + 1];
+        // Prepend -c http.proxy= -c https.proxy= to disable global proxy
+        String[] cmd = new String[args.length + 5];
         cmd[0] = "git";
-        System.arraycopy(args, 0, cmd, 1, args.length);
+        cmd[1] = "-c";
+        cmd[2] = "http.proxy=";
+        cmd[3] = "-c";
+        cmd[4] = "https.proxy=";
+        System.arraycopy(args, 0, cmd, 5, args.length);
 
         Process p = new ProcessBuilder(cmd)
                 .directory(SYNC_DIR.toFile())
