@@ -626,6 +626,7 @@ public class MainController implements Initializable {
             }
         });
         deleteCol.setPrefWidth(45);
+        deleteCol.setMaxWidth(45);
         deleteCol.setStyle("-fx-alignment: CENTER;");
         deleteCol.setResizable(false);
 
