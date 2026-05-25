@@ -522,6 +522,11 @@ public class MainController implements Initializable {
                 protected void updateItem(String item, boolean empty) {
                     super.updateItem(item, empty);
                     setText(empty || item == null ? null : item);
+                    if (!empty && getIndex() == activeRow[0] && getTableColumn() == activeCol[0]) {
+                        setStyle("-fx-border-color: #4a90d9; -fx-border-width: 2;");
+                    } else {
+                        setStyle("");
+                    }
                 }
             };
             cell.setOnMouseClicked(e -> onAssigneeCellClick(cell));
@@ -537,6 +542,11 @@ public class MainController implements Initializable {
                 protected void updateItem(String item, boolean empty) {
                     super.updateItem(item, empty);
                     setText(empty || item == null ? null : item);
+                    if (!empty && getIndex() == activeRow[0] && getTableColumn() == activeCol[0]) {
+                        setStyle("-fx-border-color: #4a90d9; -fx-border-width: 2;");
+                    } else {
+                        setStyle("");
+                    }
                 }
             };
             cell.setOnMouseClicked(e -> onAssigneeCellClick(cell));
@@ -555,6 +565,11 @@ public class MainController implements Initializable {
                     } else {
                         setText(item.toLocalDate().toString() + " "
                                 + String.format("%02d:%02d", item.getHour(), item.getMinute()));
+                    }
+                    if (!empty && getIndex() == activeRow[0] && getTableColumn() == activeCol[0]) {
+                        setStyle("-fx-border-color: #4a90d9; -fx-border-width: 2;");
+                    } else {
+                        setStyle("");
                     }
                 }
             };
