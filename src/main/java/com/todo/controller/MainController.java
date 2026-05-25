@@ -57,7 +57,9 @@ public class MainController implements Initializable {
     @FXML private TableView<Assignee> assigneeTableView;
     @FXML private TextField assigneeNameField;
     @FXML private TextField assigneeRespField;
-    @FXML private DatePicker assigneeDeadlinePicker;
+    @FXML private DatePicker assigneeDeadlineDatePicker;
+    @FXML private ComboBox<Integer> assigneeDeadlineHourCombo;
+    @FXML private ComboBox<Integer> assigneeDeadlineMinuteCombo;
     @FXML private Button completedViewBtn;
     @FXML private TableView<Task> completedTableView;
     @FXML private VBox taskListContainer;
@@ -75,7 +77,7 @@ public class MainController implements Initializable {
     // Assignee table columns (fields so cell click handler can access them)
     private TableColumn<Assignee, String> nameCol;
     private TableColumn<Assignee, String> respCol;
-    private TableColumn<Assignee, LocalDate> deadlineCol;
+    private TableColumn<Assignee, LocalDateTime> deadlineCol;
     private TableColumn<Assignee, Boolean> completedCol;
     private TableColumn<Assignee, Void> deleteCol;
 
@@ -84,7 +86,7 @@ public class MainController implements Initializable {
     private TextArea detailArea;
     private Button saveDetailBtn;
     private final int[] activeRow = {-1};
-    private final TableColumn<Assignee, ?>[] activeCol = new TableColumn[]{null};
+    private final TableColumn[] activeCol = new TableColumn[]{null};
     private final Assignee[] editingAssignee = {null};
     private final String[] editingField = {null};
 
@@ -261,12 +263,19 @@ public class MainController implements Initializable {
         Assignee a = new Assignee();
         a.setName(name);
         a.setResponsibility(assigneeRespField.getText().trim());
-        a.setDeadline(assigneeDeadlinePicker.getValue());
+        LocalDate d = assigneeDeadlineDatePicker.getValue();
+        Integer h = assigneeDeadlineHourCombo.getValue();
+        Integer m = assigneeDeadlineMinuteCombo.getValue();
+        if (d != null && h != null && m != null) {
+            a.setDeadline(LocalDateTime.of(d, LocalTime.of(h, m)));
+        }
         selectedTask.getAssignees().add(a);
         refreshAssigneeTable();
         assigneeNameField.clear();
         assigneeRespField.clear();
-        assigneeDeadlinePicker.setValue(null);
+        assigneeDeadlineDatePicker.setValue(null);
+        assigneeDeadlineHourCombo.setValue(null);
+        assigneeDeadlineMinuteCombo.setValue(null);
     }
 
     @FXML
@@ -324,9 +333,11 @@ public class MainController implements Initializable {
     private void initializeReminderControls() {
         for (int i = 0; i < 24; i++) {
             reminderHourCombo.getItems().add(i);
+            assigneeDeadlineHourCombo.getItems().add(i);
         }
         for (int i = 0; i < 60; i++) {
             reminderMinuteCombo.getItems().add(i);
+            assigneeDeadlineMinuteCombo.getItems().add(i);
         }
     }
 
@@ -535,17 +546,22 @@ public class MainController implements Initializable {
         deadlineCol = new TableColumn<>("截止");
         deadlineCol.setCellValueFactory(new PropertyValueFactory<>("deadline"));
         deadlineCol.setCellFactory(col -> {
-            TableCell<Assignee, LocalDate> cell = new TableCell<>() {
+            TableCell<Assignee, LocalDateTime> cell = new TableCell<>() {
                 @Override
-                protected void updateItem(LocalDate item, boolean empty) {
+                protected void updateItem(LocalDateTime item, boolean empty) {
                     super.updateItem(item, empty);
-                    setText(empty || item == null ? null : item.toString());
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        setText(item.toLocalDate().toString() + " "
+                                + String.format("%02d:%02d", item.getHour(), item.getMinute()));
+                    }
                 }
             };
             cell.setOnMouseClicked(e -> onAssigneeCellClick(cell));
             return cell;
         });
-        deadlineCol.setPrefWidth(65);
+        deadlineCol.setPrefWidth(90);
 
         completedCol = new TableColumn<>("✓");
         completedCol.setCellValueFactory(new PropertyValueFactory<>("completed"));
@@ -647,9 +663,14 @@ public class MainController implements Initializable {
         // Click on inline add fields → also show in shared area
         assigneeNameField.setOnMouseClicked(e -> showInlineFieldInDetail("姓名", assigneeNameField.getText(), null));
         assigneeRespField.setOnMouseClicked(e -> showInlineFieldInDetail("事项", assigneeRespField.getText(), null));
-        assigneeDeadlinePicker.setOnMouseClicked(e -> {
-            String val = assigneeDeadlinePicker.getValue() != null
-                    ? assigneeDeadlinePicker.getValue().toString() : "";
+        assigneeDeadlineDatePicker.setOnMouseClicked(e -> {
+            LocalDate d = assigneeDeadlineDatePicker.getValue();
+            Integer h = assigneeDeadlineHourCombo.getValue();
+            Integer m = assigneeDeadlineMinuteCombo.getValue();
+            String val = "";
+            if (d != null && h != null && m != null) {
+                val = LocalDateTime.of(d, LocalTime.of(h, m)).toString();
+            }
             showInlineFieldInDetail("截止", val, null);
         });
     }
@@ -710,7 +731,8 @@ public class MainController implements Initializable {
             value = item.getResponsibility();
             field = "responsibility";
         } else if (col == deadlineCol) {
-            value = item.getDeadline() != null ? item.getDeadline().toString() : "";
+            LocalDateTime dl = item.getDeadline();
+            value = dl != null ? dl.toLocalDate() + " " + String.format("%02d:%02d", dl.getHour(), dl.getMinute()) : "";
             field = "deadline";
         } else {
             return;
@@ -736,11 +758,16 @@ public class MainController implements Initializable {
             case "deadline":
                 if (value != null && !value.trim().isEmpty()) {
                     try {
-                        assigneeDeadlinePicker.setValue(LocalDate.parse(value.trim()));
+                        LocalDateTime dt = LocalDateTime.parse(value.trim());
+                        assigneeDeadlineDatePicker.setValue(dt.toLocalDate());
+                        assigneeDeadlineHourCombo.setValue(dt.getHour());
+                        assigneeDeadlineMinuteCombo.setValue(dt.getMinute());
                     } catch (Exception ignored) {
                     }
                 } else {
-                    assigneeDeadlinePicker.setValue(null);
+                    assigneeDeadlineDatePicker.setValue(null);
+                    assigneeDeadlineHourCombo.setValue(null);
+                    assigneeDeadlineMinuteCombo.setValue(null);
                 }
                 break;
         }
@@ -758,7 +785,7 @@ public class MainController implements Initializable {
             case "deadline":
                 if (value != null && !value.trim().isEmpty()) {
                     try {
-                        a.setDeadline(LocalDate.parse(value.trim()));
+                        a.setDeadline(LocalDateTime.parse(value.trim()));
                     } catch (Exception ignored) {
                     }
                 } else {

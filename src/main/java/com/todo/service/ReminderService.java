@@ -51,13 +51,11 @@ public class ReminderService {
                 }
                 for (Assignee assignee : task.getAssignees()) {
                     if (assignee.getDeadline() != null
-                            && !assignee.isReminderNotified()) {
-                        LocalDateTime deadlineTime = LocalDateTime.of(assignee.getDeadline(), java.time.LocalTime.of(9, 0));
-                        if (!deadlineTime.isAfter(now)) {
-                            notifier.show(task, assignee);
-                            assignee.setReminderNotified(true);
-                            changed = true;
-                        }
+                            && !assignee.isReminderNotified()
+                            && !assignee.getDeadline().isAfter(now)) {
+                        notifier.show(task, assignee);
+                        assignee.setReminderNotified(true);
+                        changed = true;
                     }
                 }
             }

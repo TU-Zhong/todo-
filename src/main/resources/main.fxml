@@ -117,9 +117,11 @@
                             </TableView>
 
                             <HBox spacing="4">
-                                <TextField fx:id="assigneeNameField" promptText="姓名" prefWidth="55"/>
+                                <TextField fx:id="assigneeNameField" promptText="姓名" HBox.hgrow="ALWAYS"/>
                                 <TextField fx:id="assigneeRespField" promptText="负责事项" HBox.hgrow="ALWAYS"/>
-                                <DatePicker fx:id="assigneeDeadlinePicker" prefWidth="90" promptText="截止" editable="false"/>
+                                <DatePicker fx:id="assigneeDeadlineDatePicker" prefWidth="80" promptText="截止" editable="false"/>
+                                <ComboBox fx:id="assigneeDeadlineHourCombo" prefWidth="45" promptText="时"/>
+                                <ComboBox fx:id="assigneeDeadlineMinuteCombo" prefWidth="45" promptText="分"/>
                                 <Button text="+" onAction="#addAssignee"
                                         style="-fx-background-color: #5cb85c; -fx-text-fill: white; -fx-font-weight: bold;"/>
                             </HBox>

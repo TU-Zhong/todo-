@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 public class Assignee {
     private String name;
     private String responsibility;
-    private LocalDate deadline;
+    private LocalDateTime deadline;
     private LocalDateTime createdAt;
     private boolean isCompleted;
     private boolean reminderNotified;
@@ -26,8 +26,8 @@ public class Assignee {
     public String getResponsibility() { return responsibility; }
     public void setResponsibility(String responsibility) { this.responsibility = responsibility; }
 
-    public LocalDate getDeadline() { return deadline; }
-    public void setDeadline(LocalDate deadline) { this.deadline = deadline; }
+    public LocalDateTime getDeadline() { return deadline; }
+    public void setDeadline(LocalDateTime deadline) { this.deadline = deadline; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
