@@ -573,7 +573,10 @@ public class MainController implements Initializable {
             {
                 cb.setOnAction(e -> {
                     Assignee a = getTableView().getItems().get(getIndex());
-                    if (a != null) a.setCompleted(cb.isSelected());
+                    if (a != null) {
+                        a.setCompleted(cb.isSelected());
+                        assigneeTableView.refresh();
+                    }
                 });
             }
             @Override
