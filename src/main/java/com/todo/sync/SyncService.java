@@ -99,6 +99,10 @@ public class SyncService {
                 runGit("init");
                 runGit("config", "user.name", config.getUsername().isEmpty() ? "TodoApp" : config.getUsername());
                 runGit("config", "user.email", "todo@local");
+                // Ensure branch name matches config
+                runGit("checkout", "-b", config.getBranch());
+                // Create initial empty commit so push has a ref
+                runGit("commit", "--allow-empty", "-m", "init");
                 if (!config.getRemoteUrl().isEmpty()) {
                     String authUrl = buildAuthUrl();
                     runGit("remote", "add", "origin", authUrl);
