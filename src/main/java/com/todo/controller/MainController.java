@@ -554,14 +554,16 @@ public class MainController implements Initializable {
         detailArea.setStyle("-fx-background-color: #f0f8ff; -fx-border-width: 0; -fx-font-size: 12px;");
         detailArea.setPrefHeight(50);
         detailArea.setWrapText(true);
-        detailArea.setVisible(false);
         detailContainer.getChildren().addAll(leftBar, detailArea);
-        HBox.setHgrow(detailArea, javafx.scene.layout.Priority.ALWAYS);
+        HBox.setHgrow(detailArea, Priority.ALWAYS);
+        detailContainer.setVisible(false);
 
         VBox assigneeVBox = (VBox) assigneeTableView.getParent();
         assigneeVBox.getChildren().add(1, detailContainer);
 
         // Track current edit state for auto-save
+        final int[] activeRow = {-1};
+        final TableColumn<Assignee, ?>[] activeCol = new TableColumn[]{null};
         final Assignee[] editingAssignee = {null};
         final String[] editingField = {null};
 
@@ -573,50 +575,111 @@ public class MainController implements Initializable {
             if (editingAssignee[0] != null && editingField[0] != null) {
                 saveAssigneeField(editingAssignee[0], editingField[0], detailArea.getText());
                 refreshAssigneeTable();
-                detailArea.setVisible(false);
-                saveDetailBtn.setVisible(false);
-                editingAssignee[0] = null;
-                editingField[0] = null;
+                hideDetailArea(detailContainer, detailArea, saveDetailBtn, activeRow, activeCol, editingAssignee, editingField);
             }
         });
         assigneeVBox.getChildren().add(2, saveDetailBtn);
 
-        // Cell click → auto-save previous + show new content
-        assigneeTableView.getSelectionModel().setCellSelectionEnabled(true);
-        assigneeTableView.getFocusModel().focusedCellProperty().addListener((obs, oldCell, newCell) -> {
-            if (newCell.getRow() < 0 || newCell.getTableColumn() == completedCol || newCell.getTableColumn() == deleteCol) {
-                return;
+        // Mouse click on table → show clicked cell content
+        assigneeTableView.setOnMouseClicked(event -> {
+            // Determine clicked cell
+            javafx.scene.Node source = event.getTarget() instanceof javafx.scene.Node
+                    ? (javafx.scene.Node) event.getTarget() : null;
+            if (source == null) return;
+
+            // Walk up to find the TableCell
+            javafx.scene.Parent p = source.getParent();
+            while (p != null && !(p instanceof TableCell)) {
+                p = p.getParent();
             }
-            // Auto-save previous edit
-            if (editingAssignee[0] != null && editingField[0] != null && !detailArea.getText().isEmpty()) {
+            if (p == null) return;
+            @SuppressWarnings("unchecked")
+            TableCell<Assignee, ?> cell = (TableCell<Assignee, ?>) p;
+            int row = cell.getIndex();
+            if (row < 0 || row >= assigneeTableView.getItems().size()) return;
+
+            TableColumn<Assignee, ?> col = cell.getTableColumn();
+            if (col == null || col == completedCol || col == deleteCol) return;
+
+            Assignee item = assigneeTableView.getItems().get(row);
+            if (item == null) return;
+
+            // Auto-save previous edit if switching to different field or different assignee
+            if (editingAssignee[0] != null && editingField[0] != null) {
                 saveAssigneeField(editingAssignee[0], editingField[0], detailArea.getText());
                 refreshAssigneeTable();
             }
 
-            Assignee item = assigneeTableView.getItems().get(newCell.getRow());
-            if (item == null) return;
+            // Refresh table to clear previous highlight, then re-highlight
+            assigneeTableView.refresh();
 
             String value;
             String field;
-            if (newCell.getTableColumn() == nameCol) {
+            if (col == nameCol) {
                 value = item.getName();
                 field = "name";
-            } else if (newCell.getTableColumn() == respCol) {
+            } else if (col == respCol) {
                 value = item.getResponsibility();
                 field = "responsibility";
-            } else if (newCell.getTableColumn() == deadlineCol) {
+            } else if (col == deadlineCol) {
                 value = item.getDeadline() != null ? item.getDeadline().toString() : "";
                 field = "deadline";
             } else {
                 return;
             }
 
+            activeRow[0] = row;
+            activeCol[0] = col;
             detailArea.setText(value);
-            detailArea.setVisible(true);
+            detailContainer.setVisible(true);
             saveDetailBtn.setVisible(true);
             editingAssignee[0] = item;
             editingField[0] = field;
+            assigneeTableView.refresh();
         });
+
+        // Click on inline add fields → also show in shared area
+        assigneeNameField.setOnMouseClicked(e -> showInlineFieldInDetail(
+                detailContainer, detailArea, saveDetailBtn, activeRow, activeCol,
+                editingAssignee, editingField, "姓名", assigneeNameField.getText(), null));
+        assigneeRespField.setOnMouseClicked(e -> showInlineFieldInDetail(
+                detailContainer, detailArea, saveDetailBtn, activeRow, activeCol,
+                editingAssignee, editingField, "事项", assigneeRespField.getText(), null));
+        assigneeDeadlinePicker.setOnMouseClicked(e -> {
+            String val = assigneeDeadlinePicker.getValue() != null
+                    ? assigneeDeadlinePicker.getValue().toString() : "";
+            showInlineFieldInDetail(detailContainer, detailArea, saveDetailBtn, activeRow, activeCol,
+                    editingAssignee, editingField, "截止", val, null);
+        });
+    }
+
+    private void hideDetailArea(HBox container, TextArea area, Button saveBtn,
+                                int[] activeRow, TableColumn<Assignee, ?>[] activeCol,
+                                Assignee[] editingAssignee, String[] editingField) {
+        container.setVisible(false);
+        saveBtn.setVisible(false);
+        activeRow[0] = -1;
+        activeCol[0] = null;
+        editingAssignee[0] = null;
+        editingField[0] = null;
+    }
+
+    private void showInlineFieldInDetail(HBox container, TextArea area, Button saveBtn,
+                                         int[] activeRow, TableColumn<Assignee, ?>[] activeCol,
+                                         Assignee[] editingAssignee, String[] editingField,
+                                         String label, String value, Assignee assignee) {
+        // Auto-save any previous edit
+        if (editingAssignee[0] != null && editingField[0] != null) {
+            saveAssigneeField(editingAssignee[0], editingField[0], area.getText());
+            refreshAssigneeTable();
+        }
+        area.setText(value != null ? value : "");
+        container.setVisible(true);
+        saveBtn.setVisible(true);
+        activeRow[0] = -1;
+        activeCol[0] = null;
+        editingAssignee[0] = assignee;
+        editingField[0] = label.equals("姓名") ? "name" : label.equals("事项") ? "responsibility" : "deadline";
     }
 
     private void saveAssigneeField(Assignee a, String field, String value) {
