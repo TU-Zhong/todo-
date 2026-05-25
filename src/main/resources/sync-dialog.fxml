@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="12" xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.todo.controller.SyncDialogController"
+      prefWidth="420" prefHeight="380"
+      style="-fx-padding: 16;">
+
+    <Label text="Git 同步设置" style="-fx-font-weight: bold; -fx-font-size: 16px;"/>
+
+    <TabPane fx:id="syncTabPane" VBox.vgrow="ALWAYS">
+        <Tab text="仓库配置" closable="false">
+            <VBox spacing="8" style="-fx-padding: 8 0 0 0;">
+                <Label text="远程仓库 URL"/>
+                <TextField fx:id="remoteUrlField" promptText="https://github.com/user/repo.git"/>
+
+                <Label text="用户名"/>
+                <TextField fx:id="usernameField" promptText="your-username"/>
+
+                <Label text="Token / 密码"/>
+                <PasswordField fx:id="tokenField" promptText="ghp_xxxxxxxxxxxx"/>
+
+                <Label text="分支"/>
+                <TextField fx:id="branchField" text="main"/>
+
+                <HBox spacing="8">
+                    <Button text="测试连接" onAction="#testConnection"
+                            style="-fx-background-color: #5bc0de; -fx-text-fill: white;"/>
+                    <Button text="保存配置" onAction="#saveConfig"
+                            style="-fx-background-color: #5cb85c; -fx-text-fill: white;"/>
+                </HBox>
+            </VBox>
+        </Tab>
+
+        <Tab text="手动同步" closable="false">
+            <VBox spacing="12" style="-fx-padding: 8 0 0 0;">
+                <HBox spacing="12">
+                    <Button text="⬇ 拉取 (Pull)" onAction="#doPull" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                            style="-fx-background-color: #5bc0de; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 16;"/>
+                    <Button text="⬆ 推送 (Push)" onAction="#doPush" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                            style="-fx-background-color: #5cb85c; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 16;"/>
+                </HBox>
+
+                <Separator/>
+
+                <Label text="同步状态" style="-fx-font-weight: bold;"/>
+                <Label fx:id="syncStatusLabel" text="就绪" wrapText="true"
+                       style="-fx-font-size: 11px; -fx-text-fill: #666;"/>
+            </VBox>
+        </Tab>
+
+        <Tab text="定时同步" closable="false">
+            <VBox spacing="8" style="-fx-padding: 8 0 0 0;">
+                <CheckBox fx:id="autoSyncCheckBox" text="启用定时同步"/>
+
+                <Label text="同步间隔（分钟）"/>
+                <TextField fx:id="autoSyncIntervalField" text="30" prefWidth="80"/>
+
+                <Label text="同步方向"/>
+                <ToggleGroup fx:id="syncDirectionGroup"/>
+                <RadioButton fx:id="pullOnlyRadio" text="仅拉取" toggleGroup="$syncDirectionGroup" selected="true"/>
+                <RadioButton fx:id="pushOnlyRadio" text="仅推送" toggleGroup="$syncDirectionGroup"/>
+                <RadioButton fx:id="bothRadio" text="拉取 + 推送" toggleGroup="$syncDirectionGroup"/>
+
+                <Button text="保存定时设置" onAction="#saveAutoSync" maxWidth="Infinity"
+                        style="-fx-background-color: #5cb85c; -fx-text-fill: white;"/>
+            </VBox>
+        </Tab>
+    </TabPane>
+</VBox>
