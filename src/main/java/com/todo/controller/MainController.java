@@ -92,6 +92,14 @@ public class MainController implements Initializable {
 
         initializeAssigneeTable();
         initializeCompletedTable();
+
+        assigneeRespField.textProperty().addListener((obs, old, val) -> {
+            if (val != null && !val.isEmpty()) {
+                assigneeRespField.setTooltip(new Tooltip(val));
+            } else {
+                assigneeRespField.setTooltip(null);
+            }
+        });
     }
 
     // ===== 视图切换 =====
@@ -491,7 +499,20 @@ public class MainController implements Initializable {
 
         TableColumn<Assignee, String> respCol = new TableColumn<>("事项");
         respCol.setCellValueFactory(new PropertyValueFactory<>("responsibility"));
-        respCol.setCellFactory(TextFieldTableCell.forTableColumn());
+        respCol.setCellFactory(col -> {
+            TextFieldTableCell<Assignee, String> cell = new TextFieldTableCell<>() {
+                @Override
+                public void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (!empty && item != null && !item.isEmpty()) {
+                        setTooltip(new Tooltip(item));
+                    } else {
+                        setTooltip(null);
+                    }
+                }
+            };
+            return cell;
+        });
         respCol.setOnEditCommit(e -> e.getRowValue().setResponsibility(e.getNewValue()));
 
         TableColumn<Assignee, LocalDate> deadlineCol = new TableColumn<>("截止");
@@ -507,9 +528,9 @@ public class MainController implements Initializable {
 
         TableColumn<Assignee, Void> deleteCol = new TableColumn<>("");
         deleteCol.setCellFactory(col -> new javafx.scene.control.TableCell<>() {
-            private final Button btn = new Button("✕");
+            private final Button btn = new Button("删除");
             {
-                btn.setStyle("-fx-background-color: transparent; -fx-text-fill: #d9534f; -fx-font-weight: bold;");
+                btn.setStyle("-fx-background-color: transparent; -fx-text-fill: #d9534f; -fx-font-size: 11px;");
                 btn.setOnAction(e -> {
                     Assignee a = getTableView().getItems().get(getIndex());
                     if (selectedTask != null) {
