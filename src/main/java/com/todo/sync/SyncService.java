@@ -48,19 +48,24 @@ public class SyncService {
     }
 
     public static String push() {
+        System.err.println("[Sync] push() called, remoteUrl=" + config.getRemoteUrl());
         if (!checkConfigured()) return "请先配置远程仓库";
         try {
             ensureSyncRepo();
             String url = buildAuthUrl();
+            System.err.println("[Sync] push authUrl=" + url.replaceAll(":.*@", ":****@"));
             try {
                 runGit("pull", url, config.getBranch(), "--allow-unrelated-histories", "-X", "ours");
-            } catch (Exception ignored) {}
+            } catch (Exception e) {
+                System.err.println("[Sync] pre-push pull failed (ignored): " + e.getMessage());
+            }
             onDataChanged();
             String result = runGit("push", "-u", url, config.getBranch());
             String msg = result.isEmpty() ? "推送成功" : result;
             reportStatus("推送成功: " + java.time.LocalDateTime.now().toString().substring(0, 16));
             return msg;
         } catch (Exception e) {
+            System.err.println("[Sync] push exception: " + e.toString());
             String msg = "推送失败: " + e.getMessage();
             reportStatus(msg);
             return msg;
@@ -68,10 +73,12 @@ public class SyncService {
     }
 
     public static String pull() {
+        System.err.println("[Sync] pull() called, remoteUrl=" + config.getRemoteUrl());
         if (!checkConfigured()) return "请先配置远程仓库";
         try {
             ensureSyncRepo();
             String url = buildAuthUrl();
+            System.err.println("[Sync] pull authUrl=" + url.replaceAll(":.*@", ":****@"));
             String result = runGit("pull", url, config.getBranch(), "--allow-unrelated-histories");
             if (Files.exists(SYNC_DATA_FILE)) {
                 Files.copy(SYNC_DATA_FILE, DATA_FILE, StandardCopyOption.REPLACE_EXISTING);
@@ -80,6 +87,7 @@ public class SyncService {
             reportStatus("拉取成功: " + java.time.LocalDateTime.now().toString().substring(0, 16));
             return msg;
         } catch (Exception e) {
+            System.err.println("[Sync] pull exception: " + e.toString());
             String msg = "拉取失败: " + e.getMessage();
             reportStatus(msg);
             return msg;
@@ -159,7 +167,8 @@ public class SyncService {
         }
         int exit = p.waitFor();
         if (exit != 0 && !sb.toString().contains("Everything up-to-date")
-                && !sb.toString().contains("Already up to date")) {
+                && !sb.toString().contains("Already up to date")
+                && !sb.toString().contains("nothing to commit")) {
             throw new IOException(sb.toString().trim());
         }
         return sb.toString().trim();
