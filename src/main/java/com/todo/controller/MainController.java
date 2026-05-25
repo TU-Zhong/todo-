@@ -5,11 +5,15 @@ import com.todo.model.Task;
 import com.todo.service.NotificationHelper;
 import com.todo.service.ReminderService;
 import com.todo.storage.TaskStorage;
+import com.todo.sync.SyncService;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.CheckBoxTableCell;
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -23,6 +27,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 import java.net.URL;
 import java.time.DayOfWeek;
@@ -65,6 +71,7 @@ public class MainController implements Initializable {
     @FXML private VBox taskListContainer;
     @FXML private VBox completedListContainer;
     @FXML private Label taskListLabel;
+    @FXML private Button syncSettingsBtn;
 
     private TaskStorage storage;
     private List<Task> allTasks;
@@ -114,6 +121,8 @@ public class MainController implements Initializable {
 
         initializeAssigneeTable();
         initializeCompletedTable();
+
+        SyncService.init(status -> {});
     }
 
     // ===== 视图切换 =====
@@ -345,6 +354,28 @@ public class MainController implements Initializable {
         this.notifier = notifier;
         this.reminderService = new ReminderService(storage, allTasks, notifier);
         this.reminderService.start();
+    }
+
+    @FXML
+    private void openSyncDialog() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/sync-dialog.fxml"));
+            Parent root = loader.load();
+            SyncDialogController ctrl = loader.getController();
+            ctrl.setOnDataReload(this::reloadFromSync);
+            Stage stage = new Stage();
+            stage.setTitle("Git 同步设置");
+            stage.setScene(new Scene(root));
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.show();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void reloadFromSync() {
+        allTasks = storage.load();
+        refreshTaskList();
     }
 
     public void shutdown() {

@@ -48,6 +48,12 @@
             <Separator/>
 
             <Label fx:id="viewInfoLabel" style="-fx-font-size: 12px; -fx-text-fill: #666;" wrapText="true"/>
+
+            <Separator/>
+
+            <Button text="同步设置" fx:id="syncSettingsBtn" maxWidth="Infinity"
+                    onAction="#openSyncDialog"
+                    style="-fx-background-color: #5bc0de; -fx-text-fill: white;"/>
         </VBox>
     </left>
 
