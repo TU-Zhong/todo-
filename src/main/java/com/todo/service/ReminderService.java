@@ -30,7 +30,7 @@ public class ReminderService {
     }
 
     public void start() {
-        scheduler.scheduleAtFixedRate(this::checkReminders, 0, 30, TimeUnit.SECONDS);
+        scheduler.scheduleAtFixedRate(this::checkReminders, 0, 10, TimeUnit.SECONDS);
     }
 
     private void checkReminders() {
