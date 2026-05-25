@@ -2,6 +2,8 @@ package com.todo.model;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class Task {
@@ -13,6 +15,9 @@ public class Task {
     private String notes;
     private LocalDateTime reminderDateTime;
     private boolean reminderNotified;
+    private String priority;
+    private int order;
+    private List<Assignee> assignees;
 
     public Task() {
         this.id = UUID.randomUUID().toString();
@@ -23,6 +28,9 @@ public class Task {
         this.notes = "";
         this.reminderDateTime = null;
         this.reminderNotified = false;
+        this.priority = null;
+        this.order = 0;
+        this.assignees = new ArrayList<>();
     }
 
     public Task(String title) {
@@ -53,4 +61,13 @@ public class Task {
 
     public boolean isReminderNotified() { return reminderNotified; }
     public void setReminderNotified(boolean reminderNotified) { this.reminderNotified = reminderNotified; }
+
+    public String getPriority() { return priority; }
+    public void setPriority(String priority) { this.priority = priority; }
+
+    public int getOrder() { return order; }
+    public void setOrder(int order) { this.order = order; }
+
+    public List<Assignee> getAssignees() { return assignees; }
+    public void setAssignees(List<Assignee> assignees) { this.assignees = assignees; }
 }
