@@ -1,13 +1,19 @@
 package com.todo.controller;
 
+import com.todo.model.Assignee;
 import com.todo.model.Task;
 import com.todo.service.NotificationHelper;
 import com.todo.service.ReminderService;
 import com.todo.storage.TaskStorage;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
+import javafx.scene.control.cell.CheckBoxTableCell;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
@@ -39,6 +45,17 @@ public class MainController implements Initializable {
     @FXML private DatePicker reminderDatePicker;
     @FXML private ComboBox<Integer> reminderHourCombo;
     @FXML private ComboBox<Integer> reminderMinuteCombo;
+    @FXML private ComboBox<String> priorityCombo;
+    @FXML private TabPane detailTabPane;
+    @FXML private TableView<Assignee> assigneeTableView;
+    @FXML private TextField assigneeNameField;
+    @FXML private TextField assigneeRespField;
+    @FXML private DatePicker assigneeDeadlinePicker;
+    @FXML private Button completedViewBtn;
+    @FXML private TableView<Task> completedTableView;
+    @FXML private VBox taskListContainer;
+    @FXML private VBox completedListContainer;
+    @FXML private Label taskListLabel;
 
     private TaskStorage storage;
     private List<Task> allTasks;
@@ -46,6 +63,7 @@ public class MainController implements Initializable {
     private ViewMode currentView = ViewMode.DAILY;
     private ReminderService reminderService;
     private NotificationHelper notifier;
+    private boolean showingCompleted = false;
 
     private static final String ACTIVE_BTN_STYLE = "-fx-background-color: #4a90d9; -fx-text-fill: white;";
     private static final String INACTIVE_BTN_STYLE = "";
@@ -64,6 +82,13 @@ public class MainController implements Initializable {
         updateViewStyle();
         initializeReminderControls();
         refreshTaskList();
+
+        priorityCombo.getItems().addAll(null, "高", "中", "低");
+        priorityCombo.setCellFactory(listView -> new PriorityCell());
+        priorityCombo.setButtonCell(new PriorityCell());
+
+        initializeAssigneeTable();
+        initializeCompletedTable();
     }
 
     // ===== 视图切换 =====
@@ -175,6 +200,8 @@ public class MainController implements Initializable {
         }
         selectedTask.setReminderDateTime(newReminder);
 
+        selectedTask.setPriority(priorityCombo.getValue());
+
         storage.save(allTasks);
         refreshTaskList();
     }
@@ -201,6 +228,9 @@ public class MainController implements Initializable {
         detailDeadline.setValue(task.getDeadline());
         detailNotes.setText(task.getNotes());
 
+        priorityCombo.setValue(task.getPriority());
+        refreshAssigneeTable();
+
         LocalDateTime reminder = task.getReminderDateTime();
         if (reminder != null) {
             reminderDatePicker.setValue(reminder.toLocalDate());
@@ -222,6 +252,8 @@ public class MainController implements Initializable {
         reminderDatePicker.setValue(null);
         reminderHourCombo.setValue(null);
         reminderMinuteCombo.setValue(null);
+        priorityCombo.setValue(null);
+        assigneeTableView.setItems(FXCollections.observableArrayList());
     }
 
     // ===== 提醒控件 =====
@@ -284,5 +316,98 @@ public class MainController implements Initializable {
                 setGraphic(hbox);
             }
         }
+    }
+
+    private static class PriorityCell extends javafx.scene.control.ListCell<String> {
+        @Override
+        protected void updateItem(String item, boolean empty) {
+            super.updateItem(item, empty);
+            if (empty || item == null) {
+                setText("无");
+                setStyle("");
+            } else {
+                setText(item);
+                switch (item) {
+                    case "高": setStyle("-fx-background-color: #d9534f; -fx-text-fill: white;"); break;
+                    case "中": setStyle("-fx-background-color: #f0ad4e; -fx-text-fill: white;"); break;
+                    case "低": setStyle("-fx-background-color: #5bc0de; -fx-text-fill: white;"); break;
+                    default: setStyle(""); break;
+                }
+            }
+        }
+    }
+
+    private void initializeAssigneeTable() {
+        TableColumn<Assignee, String> nameCol = new TableColumn<>("姓名");
+        nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
+        nameCol.setCellFactory(TextFieldTableCell.forTableColumn());
+        nameCol.setOnEditCommit(e -> e.getRowValue().setName(e.getNewValue()));
+        nameCol.setPrefWidth(65);
+
+        TableColumn<Assignee, String> respCol = new TableColumn<>("事项");
+        respCol.setCellValueFactory(new PropertyValueFactory<>("responsibility"));
+        respCol.setCellFactory(TextFieldTableCell.forTableColumn());
+        respCol.setOnEditCommit(e -> e.getRowValue().setResponsibility(e.getNewValue()));
+        respCol.setPrefWidth(65);
+
+        TableColumn<Assignee, LocalDate> deadlineCol = new TableColumn<>("截止");
+        deadlineCol.setCellValueFactory(new PropertyValueFactory<>("deadline"));
+        deadlineCol.setPrefWidth(65);
+
+        TableColumn<Assignee, Boolean> completedCol = new TableColumn<>("✓");
+        completedCol.setCellValueFactory(new PropertyValueFactory<>("isCompleted"));
+        completedCol.setCellFactory(CheckBoxTableCell.forTableColumn(completedCol));
+        completedCol.setOnEditCommit(e -> e.getRowValue().setCompleted(e.getNewValue()));
+        completedCol.setPrefWidth(30);
+        completedCol.setResizable(false);
+
+        TableColumn<Assignee, Void> deleteCol = new TableColumn<>("");
+        deleteCol.setCellFactory(col -> new javafx.scene.control.TableCell<>() {
+            private final Button btn = new Button("✕");
+            {
+                btn.setStyle("-fx-background-color: transparent; -fx-text-fill: #d9534f; -fx-font-weight: bold;");
+                btn.setOnAction(e -> {
+                    Assignee a = getTableView().getItems().get(getIndex());
+                    if (selectedTask != null) {
+                        selectedTask.getAssignees().remove(a);
+                        refreshAssigneeTable();
+                    }
+                });
+            }
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty ? null : btn);
+            }
+        });
+        deleteCol.setPrefWidth(30);
+        deleteCol.setResizable(false);
+
+        assigneeTableView.getColumns().addAll(nameCol, respCol, deadlineCol, completedCol, deleteCol);
+        assigneeTableView.setEditable(true);
+    }
+
+    private void refreshAssigneeTable() {
+        if (selectedTask != null) {
+            assigneeTableView.setItems(FXCollections.observableArrayList(selectedTask.getAssignees()));
+        } else {
+            assigneeTableView.setItems(FXCollections.observableArrayList());
+        }
+    }
+
+    private void initializeCompletedTable() {
+        TableColumn<Task, String> titleCol = new TableColumn<>("标题");
+        titleCol.setCellValueFactory(new PropertyValueFactory<>("title"));
+        titleCol.setPrefWidth(200);
+
+        TableColumn<Task, LocalDate> dateCol = new TableColumn<>("安排日期");
+        dateCol.setCellValueFactory(new PropertyValueFactory<>("scheduledTime"));
+        dateCol.setPrefWidth(100);
+
+        TableColumn<Task, String> priorityCol = new TableColumn<>("等级");
+        priorityCol.setCellValueFactory(new PropertyValueFactory<>("priority"));
+        priorityCol.setPrefWidth(60);
+
+        completedTableView.getColumns().addAll(titleCol, dateCol, priorityCol);
     }
 }
