@@ -110,19 +110,13 @@ public class SyncService {
         try {
             Files.createDirectories(SYNC_DIR);
             if (!Files.exists(SYNC_DIR.resolve(".git"))) {
-                runGit("init");
+                runGit("init", "--initial-branch=" + config.getBranch());
                 runGit("config", "user.name", config.getUsername().isEmpty() ? "TodoApp" : config.getUsername());
                 runGit("config", "user.email", "todo@local");
-                runGit("checkout", "-b", config.getBranch());
                 runGit("commit", "--allow-empty", "-m", "init");
                 if (!config.getRemoteUrl().isEmpty()) {
-                    runGit("remote", "add", "origin", config.getRemoteUrl());
-                }
-            } else if (!config.getRemoteUrl().isEmpty()) {
-                try {
-                    runGit("remote", "set-url", "origin", config.getRemoteUrl());
-                } catch (Exception e) {
-                    runGit("remote", "add", "origin", config.getRemoteUrl());
+                    try { runGit("remote", "add", "origin", config.getRemoteUrl()); }
+                    catch (Exception e) { /* remote might already exist from retry */ }
                 }
             }
         } catch (Exception e) {
