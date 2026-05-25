@@ -116,18 +116,24 @@
                                 <placeholder><Label text="暂无责任人"/></placeholder>
                             </TableView>
 
-                            <HBox spacing="4">
-                                <Label text="姓名:"/>
-                                <TextField fx:id="assigneeNameField" HBox.hgrow="ALWAYS"/>
-                                <Label text="事项:"/>
-                                <TextField fx:id="assigneeRespField" HBox.hgrow="ALWAYS"/>
-                                <Label text="截止:"/>
-                                <DatePicker fx:id="assigneeDeadlineDatePicker" prefWidth="90" editable="false"/>
-                                <ComboBox fx:id="assigneeDeadlineHourCombo" prefWidth="45" promptText="时"/>
-                                <ComboBox fx:id="assigneeDeadlineMinuteCombo" prefWidth="45" promptText="分"/>
-                                <Button text="+" onAction="#addAssignee"
-                                        style="-fx-background-color: #5cb85c; -fx-text-fill: white; -fx-font-weight: bold;"/>
-                            </HBox>
+                            <VBox spacing="4">
+                                <HBox spacing="4">
+                                    <Label text="姓名:" minWidth="40"/>
+                                    <TextField fx:id="assigneeNameField" HBox.hgrow="ALWAYS"/>
+                                </HBox>
+                                <HBox spacing="4">
+                                    <Label text="事项:" minWidth="40"/>
+                                    <TextField fx:id="assigneeRespField" HBox.hgrow="ALWAYS"/>
+                                </HBox>
+                                <HBox spacing="4">
+                                    <Label text="截止:" minWidth="40"/>
+                                    <DatePicker fx:id="assigneeDeadlineDatePicker" prefWidth="110" editable="false"/>
+                                    <ComboBox fx:id="assigneeDeadlineHourCombo" prefWidth="55" promptText="时"/>
+                                    <ComboBox fx:id="assigneeDeadlineMinuteCombo" prefWidth="55" promptText="分"/>
+                                    <Button text="+" onAction="#addAssignee"
+                                            style="-fx-background-color: #5cb85c; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                                </HBox>
+                            </VBox>
                         </VBox>
                     </Tab>
                 </TabPane>
