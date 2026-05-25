@@ -522,11 +522,7 @@ public class MainController implements Initializable {
                 protected void updateItem(String item, boolean empty) {
                     super.updateItem(item, empty);
                     setText(empty || item == null ? null : item);
-                    if (!empty && getIndex() == activeRow[0] && getTableColumn() == activeCol[0]) {
-                        setStyle("-fx-border-color: #4a90d9; -fx-border-width: 2;");
-                    } else {
-                        setStyle("");
-                    }
+                    updateCellStyle(this, empty);
                 }
             };
             cell.setOnMouseClicked(e -> onAssigneeCellClick(cell));
@@ -542,11 +538,7 @@ public class MainController implements Initializable {
                 protected void updateItem(String item, boolean empty) {
                     super.updateItem(item, empty);
                     setText(empty || item == null ? null : item);
-                    if (!empty && getIndex() == activeRow[0] && getTableColumn() == activeCol[0]) {
-                        setStyle("-fx-border-color: #4a90d9; -fx-border-width: 2;");
-                    } else {
-                        setStyle("");
-                    }
+                    updateCellStyle(this, empty);
                 }
             };
             cell.setOnMouseClicked(e -> onAssigneeCellClick(cell));
@@ -566,11 +558,7 @@ public class MainController implements Initializable {
                         setText(item.toLocalDate().toString() + " "
                                 + String.format("%02d:%02d", item.getHour(), item.getMinute()));
                     }
-                    if (!empty && getIndex() == activeRow[0] && getTableColumn() == activeCol[0]) {
-                        setStyle("-fx-border-color: #4a90d9; -fx-border-width: 2;");
-                    } else {
-                        setStyle("");
-                    }
+                    updateCellStyle(this, empty);
                 }
             };
             cell.setOnMouseClicked(e -> onAssigneeCellClick(cell));
@@ -737,6 +725,26 @@ public class MainController implements Initializable {
         if ("姓名".equals(field)) assigneeNameField.setStyle(hStyle);
         else if ("事项".equals(field)) assigneeRespField.setStyle(hStyle);
         else if ("截止".equals(field)) assigneeDeadlineDatePicker.setStyle(hStyle);
+    }
+
+    private void updateCellStyle(TableCell<Assignee, ?> cell, boolean empty) {
+        if (empty) {
+            cell.setStyle("");
+            return;
+        }
+        int idx = cell.getIndex();
+        boolean completed = idx >= 0 && idx < assigneeTableView.getItems().size()
+                && assigneeTableView.getItems().get(idx).isCompleted();
+        boolean active = idx == activeRow[0] && cell.getTableColumn() == activeCol[0];
+        if (active && completed) {
+            cell.setStyle("-fx-background-color: #c8e6c9; -fx-border-color: #4a90d9; -fx-border-width: 2;");
+        } else if (completed) {
+            cell.setStyle("-fx-background-color: #c8e6c9;");
+        } else if (active) {
+            cell.setStyle("-fx-border-color: #4a90d9; -fx-border-width: 2;");
+        } else {
+            cell.setStyle("");
+        }
     }
 
     private void clearInlineHighlight() {
