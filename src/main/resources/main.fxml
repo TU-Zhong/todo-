@@ -54,6 +54,18 @@
             <Button text="同步设置" fx:id="syncSettingsBtn" maxWidth="Infinity"
                     onAction="#openSyncDialog"
                     style="-fx-background-color: #5bc0de; -fx-text-fill: white;"/>
+
+            <HBox spacing="4">
+                <Button fx:id="syncCommitBtn" text="📦" onAction="#doLocalCommit"
+                        style="-fx-background-color: #5cb85c; -fx-text-fill: white; -fx-font-size: 14px;"
+                        maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Button fx:id="syncPushBtn" text="📤" onAction="#doQuickPush"
+                        style="-fx-background-color: #5bc0de; -fx-text-fill: white; -fx-font-size: 14px;"
+                        maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Button fx:id="syncPullBtn" text="📥" onAction="#doQuickPull"
+                        style="-fx-background-color: #f0ad4e; -fx-text-fill: white; -fx-font-size: 14px;"
+                        maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            </HBox>
         </VBox>
     </left>
 

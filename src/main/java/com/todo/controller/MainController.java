@@ -72,6 +72,9 @@ public class MainController implements Initializable {
     @FXML private VBox completedListContainer;
     @FXML private Label taskListLabel;
     @FXML private Button syncSettingsBtn;
+    @FXML private Button syncCommitBtn;
+    @FXML private Button syncPushBtn;
+    @FXML private Button syncPullBtn;
 
     private TaskStorage storage;
     private List<Task> allTasks;
@@ -376,6 +379,52 @@ public class MainController implements Initializable {
     private void reloadFromSync() {
         allTasks = storage.load();
         refreshTaskList();
+    }
+
+    @FXML
+    private void doLocalCommit() {
+        storage.save(allTasks);
+        try { com.todo.sync.SyncService.onDataChanged(); } catch (Exception ignored) {}
+        syncSettingsBtn.setText("已提交 ✓");
+        new Thread(() -> {
+            try { Thread.sleep(2000); } catch (Exception ignored) {}
+            javafx.application.Platform.runLater(() -> syncSettingsBtn.setText("同步设置"));
+        }).start();
+    }
+
+    @FXML
+    private void doQuickPush() {
+        syncPushBtn.setDisable(true);
+        new Thread(() -> {
+            String result = com.todo.sync.SyncService.push();
+            javafx.application.Platform.runLater(() -> {
+                syncPushBtn.setDisable(false);
+                syncSettingsBtn.setText(result.startsWith("推送成功") ? "推送成功 ✓" : "推送失败 ✗");
+                new Thread(() -> {
+                    try { Thread.sleep(2000); } catch (Exception ignored) {}
+                    javafx.application.Platform.runLater(() -> syncSettingsBtn.setText("同步设置"));
+                }).start();
+            });
+        }).start();
+    }
+
+    @FXML
+    private void doQuickPull() {
+        syncPullBtn.setDisable(true);
+        new Thread(() -> {
+            String result = com.todo.sync.SyncService.pull();
+            javafx.application.Platform.runLater(() -> {
+                syncPullBtn.setDisable(false);
+                if (result.startsWith("拉取成功")) {
+                    reloadFromSync();
+                }
+                syncSettingsBtn.setText(result.startsWith("拉取成功") ? "拉取成功 ✓" : "拉取失败 ✗");
+                new Thread(() -> {
+                    try { Thread.sleep(2000); } catch (Exception ignored) {}
+                    javafx.application.Platform.runLater(() -> syncSettingsBtn.setText("同步设置"));
+                }).start();
+            });
+        }).start();
     }
 
     public void shutdown() {
