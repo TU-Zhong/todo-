@@ -50,7 +50,8 @@ public class SyncService {
         if (!checkConfigured()) return "请先配置远程仓库";
         try {
             onDataChanged();
-            String result = runGit("push", "-u", "origin", config.getBranch());
+            String url = buildAuthUrl();
+            String result = runGit("push", "-u", url, config.getBranch());
             String msg = result.isEmpty() ? "推送成功" : result;
             reportStatus("推送成功: " + java.time.LocalDateTime.now().toString().substring(0, 16));
             return msg;
@@ -64,7 +65,8 @@ public class SyncService {
     public static String pull() {
         if (!checkConfigured()) return "请先配置远程仓库";
         try {
-            String result = runGit("pull", "origin", config.getBranch());
+            String url = buildAuthUrl();
+            String result = runGit("pull", url, config.getBranch());
             if (Files.exists(SYNC_DATA_FILE)) {
                 Files.copy(SYNC_DATA_FILE, DATA_FILE, StandardCopyOption.REPLACE_EXISTING);
             }
@@ -99,20 +101,16 @@ public class SyncService {
                 runGit("init");
                 runGit("config", "user.name", config.getUsername().isEmpty() ? "TodoApp" : config.getUsername());
                 runGit("config", "user.email", "todo@local");
-                // Ensure branch name matches config
                 runGit("checkout", "-b", config.getBranch());
-                // Create initial empty commit so push has a ref
                 runGit("commit", "--allow-empty", "-m", "init");
                 if (!config.getRemoteUrl().isEmpty()) {
-                    String authUrl = buildAuthUrl();
-                    runGit("remote", "add", "origin", authUrl);
+                    runGit("remote", "add", "origin", config.getRemoteUrl());
                 }
             } else if (!config.getRemoteUrl().isEmpty()) {
-                String authUrl = buildAuthUrl();
                 try {
-                    runGit("remote", "set-url", "origin", authUrl);
+                    runGit("remote", "set-url", "origin", config.getRemoteUrl());
                 } catch (Exception e) {
-                    runGit("remote", "add", "origin", authUrl);
+                    runGit("remote", "add", "origin", config.getRemoteUrl());
                 }
             }
         } catch (Exception e) {
@@ -126,13 +124,8 @@ public class SyncService {
             return url;
         }
         if (url.startsWith("https://")) {
-            try {
-                return "https://" + config.getUsername() + ":"
-                        + java.net.URLEncoder.encode(config.getToken(), "UTF-8") + "@"
-                        + url.substring("https://".length());
-            } catch (Exception e) {
-                return url;
-            }
+            return "https://" + config.getUsername() + ":" + config.getToken()
+                    + "@" + url.substring("https://".length());
         }
         return url;
     }
