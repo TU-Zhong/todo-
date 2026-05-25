@@ -741,6 +741,7 @@ public class MainController implements Initializable {
         } else {
             assigneeTableView.setItems(FXCollections.observableArrayList());
         }
+        assigneeTableView.refresh();
     }
 
     private void initializeCompletedTable() {
