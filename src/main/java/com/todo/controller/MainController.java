@@ -489,14 +489,10 @@ public class MainController implements Initializable {
     private void initializeAssigneeTable() {
         TableColumn<Assignee, String> nameCol = new TableColumn<>("姓名");
         nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
-        nameCol.setCellFactory(TextFieldTableCell.forTableColumn());
-        nameCol.setOnEditCommit(e -> e.getRowValue().setName(e.getNewValue()));
         nameCol.setPrefWidth(55);
 
         TableColumn<Assignee, String> respCol = new TableColumn<>("事项");
         respCol.setCellValueFactory(new PropertyValueFactory<>("responsibility"));
-        respCol.setCellFactory(TextFieldTableCell.forTableColumn());
-        respCol.setOnEditCommit(e -> e.getRowValue().setResponsibility(e.getNewValue()));
 
         TableColumn<Assignee, LocalDate> deadlineCol = new TableColumn<>("截止");
         deadlineCol.setCellValueFactory(new PropertyValueFactory<>("deadline"));
@@ -504,8 +500,21 @@ public class MainController implements Initializable {
 
         TableColumn<Assignee, Boolean> completedCol = new TableColumn<>("✓");
         completedCol.setCellValueFactory(new PropertyValueFactory<>("completed"));
-        completedCol.setCellFactory(CheckBoxTableCell.forTableColumn(completedCol));
-        completedCol.setOnEditCommit(e -> e.getRowValue().setCompleted(e.getNewValue()));
+        completedCol.setCellFactory(col -> new TableCell<>() {
+            private final CheckBox cb = new CheckBox();
+            {
+                cb.setOnAction(e -> {
+                    Assignee a = getTableView().getItems().get(getIndex());
+                    if (a != null) a.setCompleted(cb.isSelected());
+                });
+            }
+            @Override
+            protected void updateItem(Boolean item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) { setGraphic(null); }
+                else { cb.setSelected(item); setGraphic(cb); }
+            }
+        });
         completedCol.setPrefWidth(30);
         completedCol.setResizable(false);
 
@@ -542,7 +551,6 @@ public class MainController implements Initializable {
 
         assigneeTableView.getColumns().addAll(nameCol, respCol, deadlineCol, completedCol, deleteCol);
         assigneeTableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        assigneeTableView.setEditable(true);
 
         // Clean editable detail area (TextArea styled without border, blue left bar)
         HBox detailContainer = new HBox();
