@@ -676,21 +676,21 @@ public class MainController implements Initializable {
         // No table-level click handler — each cell handles its own click via onAssigneeCellClick
 
         // Click on inline add fields → also show in shared area
-        assigneeNameField.setOnMousePressed(e -> showInlineFieldInDetail("姓名", assigneeNameField.getText(), null));
-        assigneeRespField.setOnMousePressed(e -> showInlineFieldInDetail("事项", assigneeRespField.getText(), null));
-        javafx.event.EventHandler<javafx.scene.input.MouseEvent> deadlineClickHandler = e -> {
-            LocalDate d = assigneeDeadlineDatePicker.getValue();
-            Integer h = assigneeDeadlineHourCombo.getValue();
-            Integer m = assigneeDeadlineMinuteCombo.getValue();
-            String val = "";
-            if (d != null && h != null && m != null) {
-                val = LocalDateTime.of(d, LocalTime.of(h, m)).toString();
-            }
-            showInlineFieldInDetail("截止", val, null);
-        };
-        assigneeDeadlineDatePicker.setOnMousePressed(deadlineClickHandler);
-        assigneeDeadlineHourCombo.setOnMousePressed(deadlineClickHandler);
-        assigneeDeadlineMinuteCombo.setOnMousePressed(deadlineClickHandler);
+        assigneeNameField.focusedProperty().addListener((obs, old, focused) -> {
+            if (focused) showInlineFieldInDetail("姓名", assigneeNameField.getText(), null);
+        });
+        assigneeRespField.focusedProperty().addListener((obs, old, focused) -> {
+            if (focused) showInlineFieldInDetail("事项", assigneeRespField.getText(), null);
+        });
+        assigneeDeadlineDatePicker.focusedProperty().addListener((obs, old, focused) -> {
+            if (focused) deadlineInlineToDetail();
+        });
+        assigneeDeadlineHourCombo.focusedProperty().addListener((obs, old, focused) -> {
+            if (focused) deadlineInlineToDetail();
+        });
+        assigneeDeadlineMinuteCombo.focusedProperty().addListener((obs, old, focused) -> {
+            if (focused) deadlineInlineToDetail();
+        });
     }
 
     private void hideDetailArea() {
@@ -701,6 +701,17 @@ public class MainController implements Initializable {
         activeCol[0] = null;
         editingAssignee[0] = null;
         editingField[0] = null;
+    }
+
+    private void deadlineInlineToDetail() {
+        LocalDate d = assigneeDeadlineDatePicker.getValue();
+        Integer h = assigneeDeadlineHourCombo.getValue();
+        Integer m = assigneeDeadlineMinuteCombo.getValue();
+        String val = "";
+        if (d != null && h != null && m != null) {
+            val = LocalDateTime.of(d, LocalTime.of(h, m)).toString();
+        }
+        showInlineFieldInDetail("截止", val, null);
     }
 
     private void showInlineFieldInDetail(String label, String value, Assignee assignee) {
