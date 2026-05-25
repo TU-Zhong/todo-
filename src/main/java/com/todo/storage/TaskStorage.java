@@ -109,6 +109,13 @@ public class TaskStorage {
 
         // 4. Git commit (async, silent)
         GitBackup.commitAsync(DATA_FILE.toFile());
+
+        // 5. Sync service (data-only git repo)
+        try {
+            com.todo.sync.SyncService.onDataChanged();
+        } catch (Exception e) {
+            System.err.println("[Todo] 同步提交失败: " + e.getMessage());
+        }
     }
 
     private static Path backupPath(int index) {
