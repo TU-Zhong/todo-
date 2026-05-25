@@ -622,7 +622,7 @@ public class MainController implements Initializable {
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
                 setGraphic(empty ? null : btn);
-                setAlignment(Pos.CENTER);
+                setAlignment(Pos.CENTER_RIGHT);
             }
         });
         deleteCol.setPrefWidth(45);
