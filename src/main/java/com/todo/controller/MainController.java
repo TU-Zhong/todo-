@@ -629,9 +629,13 @@ public class MainController implements Initializable {
         saveDetailBtn.setStyle("-fx-background-color: #4a90d9; -fx-text-fill: white; -fx-font-size: 11px;");
         saveDetailBtn.setVisible(false);
         saveDetailBtn.setOnAction(e -> {
-            if (editingAssignee[0] != null && editingField[0] != null) {
-                saveAssigneeField(editingAssignee[0], editingField[0], detailArea.getText());
-                refreshAssigneeTable();
+            if (editingField[0] != null) {
+                if (editingAssignee[0] != null) {
+                    saveAssigneeField(editingAssignee[0], editingField[0], detailArea.getText());
+                    refreshAssigneeTable();
+                } else {
+                    writeToInlineField(editingField[0], detailArea.getText());
+                }
                 hideDetailArea();
             }
         });
@@ -660,9 +664,13 @@ public class MainController implements Initializable {
     }
 
     private void showInlineFieldInDetail(String label, String value, Assignee assignee) {
-        if (editingAssignee[0] != null && editingField[0] != null) {
-            saveAssigneeField(editingAssignee[0], editingField[0], detailArea.getText());
-            refreshAssigneeTable();
+        if (editingField[0] != null) {
+            if (editingAssignee[0] != null) {
+                saveAssigneeField(editingAssignee[0], editingField[0], detailArea.getText());
+                refreshAssigneeTable();
+            } else {
+                writeToInlineField(editingField[0], detailArea.getText());
+            }
         }
         detailArea.setText(value != null ? value : "");
         detailContainer.setVisible(true);
@@ -684,9 +692,13 @@ public class MainController implements Initializable {
         if (item == null) return;
 
         // Auto-save previous edit
-        if (editingAssignee[0] != null && editingField[0] != null) {
-            saveAssigneeField(editingAssignee[0], editingField[0], detailArea.getText());
-            refreshAssigneeTable();
+        if (editingField[0] != null) {
+            if (editingAssignee[0] != null) {
+                saveAssigneeField(editingAssignee[0], editingField[0], detailArea.getText());
+                refreshAssigneeTable();
+            } else {
+                writeToInlineField(editingField[0], detailArea.getText());
+            }
         }
 
         String value;
@@ -711,6 +723,27 @@ public class MainController implements Initializable {
         saveDetailBtn.setVisible(true);
         editingAssignee[0] = item;
         editingField[0] = field;
+    }
+
+    private void writeToInlineField(String field, String value) {
+        switch (field) {
+            case "name":
+                assigneeNameField.setText(value);
+                break;
+            case "responsibility":
+                assigneeRespField.setText(value);
+                break;
+            case "deadline":
+                if (value != null && !value.trim().isEmpty()) {
+                    try {
+                        assigneeDeadlinePicker.setValue(LocalDate.parse(value.trim()));
+                    } catch (Exception ignored) {
+                    }
+                } else {
+                    assigneeDeadlinePicker.setValue(null);
+                }
+                break;
+        }
     }
 
     private void saveAssigneeField(Assignee a, String field, String value) {
