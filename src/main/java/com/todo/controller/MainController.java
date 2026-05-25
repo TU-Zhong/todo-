@@ -14,6 +14,9 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.CheckBoxTableCell;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.control.cell.TextFieldTableCell;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.Dragboard;
+import javafx.scene.input.TransferMode;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
@@ -323,7 +326,8 @@ public class MainController implements Initializable {
     private class TaskCell extends ListCell<Task> {
         private final CheckBox checkBox = new CheckBox();
         private final Label titleLabel = new Label();
-        private final HBox hbox = new HBox(8, checkBox, titleLabel);
+        private final Label priorityBadge = new Label();
+        private final HBox hbox = new HBox(8, checkBox, priorityBadge, titleLabel);
 
         public TaskCell() {
             checkBox.setOnAction(e -> {
@@ -334,6 +338,47 @@ public class MainController implements Initializable {
                     refreshTaskList();
                 }
             });
+
+            setOnDragDetected(event -> {
+                if (getItem() == null) return;
+                Dragboard db = startDragAndDrop(TransferMode.MOVE);
+                ClipboardContent content = new ClipboardContent();
+                content.putString(String.valueOf(getIndex()));
+                db.setContent(content);
+                event.consume();
+            });
+
+            setOnDragOver(event -> {
+                if (event.getGestureSource() != this
+                        && event.getDragboard().hasString()) {
+                    event.acceptTransferModes(TransferMode.MOVE);
+                    setStyle("-fx-border-color: #4a90d9; -fx-border-width: 0 0 2 0;");
+                }
+                event.consume();
+            });
+
+            setOnDragExited(event -> setStyle(""));
+
+            setOnDragDropped(event -> {
+                Dragboard db = event.getDragboard();
+                if (db.hasString()) {
+                    int fromIndex = Integer.parseInt(db.getString());
+                    int toIndex = getIndex();
+                    if (fromIndex != toIndex) {
+                        ObservableList<Task> items = taskListView.getItems();
+                        Task moved = items.remove(fromIndex);
+                        items.add(toIndex, moved);
+                        for (int i = 0; i < allTasks.size(); i++) {
+                            allTasks.get(i).setOrder(i);
+                        }
+                        storage.save(allTasks);
+                    }
+                    event.setDropCompleted(true);
+                } else {
+                    event.setDropCompleted(false);
+                }
+                event.consume();
+            });
         }
 
         @Override
@@ -341,6 +386,7 @@ public class MainController implements Initializable {
             super.updateItem(task, empty);
             if (empty || task == null) {
                 setGraphic(null);
+                setStyle("");
             } else {
                 checkBox.setSelected(task.isCompleted());
                 titleLabel.setText(task.getTitle());
@@ -348,6 +394,24 @@ public class MainController implements Initializable {
                     titleLabel.setStyle("-fx-text-fill: #999; -fx-strikethrough: true;");
                 } else {
                     titleLabel.setStyle("");
+                }
+                String priority = task.getPriority();
+                if (priority != null) {
+                    priorityBadge.setVisible(true);
+                    priorityBadge.setText(priority);
+                    switch (priority) {
+                        case "高":
+                            priorityBadge.setStyle("-fx-background-color: #d9534f; -fx-text-fill: white; -fx-padding: 1 6; -fx-background-radius: 3; -fx-font-size: 10px;");
+                            break;
+                        case "中":
+                            priorityBadge.setStyle("-fx-background-color: #f0ad4e; -fx-text-fill: white; -fx-padding: 1 6; -fx-background-radius: 3; -fx-font-size: 10px;");
+                            break;
+                        case "低":
+                            priorityBadge.setStyle("-fx-background-color: #5bc0de; -fx-text-fill: white; -fx-padding: 1 6; -fx-background-radius: 3; -fx-font-size: 10px;");
+                            break;
+                    }
+                } else {
+                    priorityBadge.setVisible(false);
                 }
                 setGraphic(hbox);
             }
