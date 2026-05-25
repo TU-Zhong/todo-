@@ -396,10 +396,12 @@ public class MainController implements Initializable {
     private void doQuickPush() {
         syncPushBtn.setDisable(true);
         new Thread(() -> {
+            // Ensure config is synced from dialog
             String result = com.todo.sync.SyncService.push();
             javafx.application.Platform.runLater(() -> {
                 syncPushBtn.setDisable(false);
-                syncSettingsBtn.setText(result.startsWith("推送成功") ? "推送成功 ✓" : "推送失败 ✗");
+                System.out.println("[Sync] Push result: " + result);
+                syncSettingsBtn.setText(result.startsWith("推送成功") ? "已推送 ✓" : "失败 ✗");
                 new Thread(() -> {
                     try { Thread.sleep(2000); } catch (Exception ignored) {}
                     javafx.application.Platform.runLater(() -> syncSettingsBtn.setText("同步设置"));
@@ -415,10 +417,11 @@ public class MainController implements Initializable {
             String result = com.todo.sync.SyncService.pull();
             javafx.application.Platform.runLater(() -> {
                 syncPullBtn.setDisable(false);
+                System.out.println("[Sync] Pull result: " + result);
                 if (result.startsWith("拉取成功")) {
                     reloadFromSync();
                 }
-                syncSettingsBtn.setText(result.startsWith("拉取成功") ? "拉取成功 ✓" : "拉取失败 ✗");
+                syncSettingsBtn.setText(result.startsWith("拉取成功") ? "已拉取 ✓" : "失败 ✗");
                 new Thread(() -> {
                     try { Thread.sleep(2000); } catch (Exception ignored) {}
                     javafx.application.Platform.runLater(() -> syncSettingsBtn.setText("同步设置"));
