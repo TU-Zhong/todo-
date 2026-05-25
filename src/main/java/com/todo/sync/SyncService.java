@@ -48,12 +48,12 @@ public class SyncService {
     }
 
     public static String push() {
-        System.err.println("[Sync] push() called, remoteUrl=" + config.getRemoteUrl());
         if (!checkConfigured()) return "请先配置远程仓库";
         try {
             ensureSyncRepo();
+            // Ensure remote is set (may have been missed during init)
+            try { runGit("remote", "add", "origin", config.getRemoteUrl()); } catch (Exception ignored) {}
             String url = buildAuthUrl();
-            System.err.println("[Sync] push authUrl=" + url.replaceAll(":.*@", ":****@"));
             try {
                 runGit("pull", url, config.getBranch(), "--allow-unrelated-histories", "-X", "ours");
             } catch (Exception e) {
@@ -72,12 +72,11 @@ public class SyncService {
     }
 
     public static String pull() {
-        System.err.println("[Sync] pull() called, remoteUrl=" + config.getRemoteUrl());
         if (!checkConfigured()) return "请先配置远程仓库";
         try {
             ensureSyncRepo();
+            try { runGit("remote", "add", "origin", config.getRemoteUrl()); } catch (Exception ignored) {}
             String url = buildAuthUrl();
-            System.err.println("[Sync] pull authUrl=" + url.replaceAll(":.*@", ":****@"));
             runGit("pull", url, config.getBranch(), "--allow-unrelated-histories");
             if (Files.exists(SYNC_DATA_FILE)) {
                 Files.copy(SYNC_DATA_FILE, DATA_FILE, StandardCopyOption.REPLACE_EXISTING);
