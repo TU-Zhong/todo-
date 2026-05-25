@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import java.lang.*?>
 
 <VBox spacing="12" xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
@@ -61,7 +62,9 @@
                 <TextField fx:id="autoSyncIntervalField" text="30" prefWidth="80"/>
 
                 <Label text="同步方向"/>
-                <ToggleGroup fx:id="syncDirectionGroup"/>
+                <fx:define>
+                    <ToggleGroup fx:id="syncDirectionGroup"/>
+                </fx:define>
                 <RadioButton fx:id="pullOnlyRadio" text="仅拉取" toggleGroup="$syncDirectionGroup" selected="true"/>
                 <RadioButton fx:id="pushOnlyRadio" text="仅推送" toggleGroup="$syncDirectionGroup"/>
                 <RadioButton fx:id="bothRadio" text="拉取 + 推送" toggleGroup="$syncDirectionGroup"/>
