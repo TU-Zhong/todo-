@@ -49,8 +49,12 @@ public class SyncService {
     public static String push() {
         if (!checkConfigured()) return "请先配置远程仓库";
         try {
-            onDataChanged();
+            // Pull first to avoid non-fast-forward errors
             String url = buildAuthUrl();
+            try {
+                runGit("pull", url, config.getBranch(), "--allow-unrelated-histories", "-X", "ours");
+            } catch (Exception ignored) {}
+            onDataChanged();
             String result = runGit("push", "-u", url, config.getBranch());
             String msg = result.isEmpty() ? "推送成功" : result;
             reportStatus("推送成功: " + java.time.LocalDateTime.now().toString().substring(0, 16));
@@ -66,7 +70,7 @@ public class SyncService {
         if (!checkConfigured()) return "请先配置远程仓库";
         try {
             String url = buildAuthUrl();
-            String result = runGit("pull", url, config.getBranch());
+            String result = runGit("pull", url, config.getBranch(), "--allow-unrelated-histories");
             if (Files.exists(SYNC_DATA_FILE)) {
                 Files.copy(SYNC_DATA_FILE, DATA_FILE, StandardCopyOption.REPLACE_EXISTING);
             }
