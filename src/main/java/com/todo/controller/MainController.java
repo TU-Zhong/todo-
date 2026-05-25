@@ -683,6 +683,14 @@ public class MainController implements Initializable {
         assigneeDeadlineMinuteCombo.focusedProperty().addListener((obs, old, focused) -> {
             if (focused) deadlineInlineToDetail();
         });
+
+        // Periodic refresh to update overdue highlighting
+        javafx.animation.Timeline overdueTimer = new javafx.animation.Timeline(new javafx.animation.KeyFrame(
+                javafx.util.Duration.seconds(10),
+                e -> assigneeTableView.refresh()
+        ));
+        overdueTimer.setCycleCount(javafx.animation.Animation.INDEFINITE);
+        overdueTimer.play();
     }
 
     private void hideDetailArea() {
@@ -736,18 +744,25 @@ public class MainController implements Initializable {
             return;
         }
         int idx = cell.getIndex();
-        boolean completed = idx >= 0 && idx < assigneeTableView.getItems().size()
-                && assigneeTableView.getItems().get(idx).isCompleted();
-        boolean active = idx == activeRow[0] && cell.getTableColumn() == activeCol[0];
-        if (active && completed) {
-            cell.setStyle("-fx-background-color: #c8e6c9; -fx-border-color: #4a90d9; -fx-border-width: 2;");
-        } else if (completed) {
-            cell.setStyle("-fx-background-color: #c8e6c9;");
-        } else if (active) {
-            cell.setStyle("-fx-border-color: #4a90d9; -fx-border-width: 2;");
-        } else {
+        if (idx < 0 || idx >= assigneeTableView.getItems().size()) {
             cell.setStyle("");
+            return;
         }
+        Assignee a = assigneeTableView.getItems().get(idx);
+        boolean completed = a.isCompleted();
+        boolean overdue = !completed && a.getDeadline() != null && a.getDeadline().isBefore(LocalDateTime.now());
+        boolean active = idx == activeRow[0] && cell.getTableColumn() == activeCol[0];
+
+        StringBuilder style = new StringBuilder();
+        if (overdue) {
+            style.append("-fx-background-color: #d9534f; -fx-text-fill: white;");
+        } else if (completed) {
+            style.append("-fx-background-color: #c8e6c9;");
+        }
+        if (active) {
+            style.append("-fx-border-color: #4a90d9; -fx-border-width: 2;");
+        }
+        cell.setStyle(style.toString());
     }
 
     private void clearInlineHighlight() {
