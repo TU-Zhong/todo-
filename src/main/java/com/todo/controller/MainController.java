@@ -92,14 +92,6 @@ public class MainController implements Initializable {
 
         initializeAssigneeTable();
         initializeCompletedTable();
-
-        assigneeRespField.textProperty().addListener((obs, old, val) -> {
-            if (val != null && !val.isEmpty()) {
-                assigneeRespField.setTooltip(new Tooltip(val));
-            } else {
-                assigneeRespField.setTooltip(null);
-            }
-        });
     }
 
     // ===== 视图切换 =====
@@ -499,20 +491,7 @@ public class MainController implements Initializable {
 
         TableColumn<Assignee, String> respCol = new TableColumn<>("事项");
         respCol.setCellValueFactory(new PropertyValueFactory<>("responsibility"));
-        respCol.setCellFactory(col -> {
-            TextFieldTableCell<Assignee, String> cell = new TextFieldTableCell<>() {
-                @Override
-                public void updateItem(String item, boolean empty) {
-                    super.updateItem(item, empty);
-                    if (!empty && item != null && !item.isEmpty()) {
-                        setTooltip(new Tooltip(item));
-                    } else {
-                        setTooltip(null);
-                    }
-                }
-            };
-            return cell;
-        });
+        respCol.setCellFactory(TextFieldTableCell.forTableColumn());
         respCol.setOnEditCommit(e -> e.getRowValue().setResponsibility(e.getNewValue()));
 
         TableColumn<Assignee, LocalDate> deadlineCol = new TableColumn<>("截止");
@@ -526,7 +505,7 @@ public class MainController implements Initializable {
         completedCol.setPrefWidth(30);
         completedCol.setResizable(false);
 
-        TableColumn<Assignee, Void> deleteCol = new TableColumn<>("");
+        TableColumn<Assignee, Void> deleteCol = new TableColumn<>("删除");
         deleteCol.setCellFactory(col -> new javafx.scene.control.TableCell<>() {
             private final Button btn = new Button("删除");
             {
@@ -545,12 +524,50 @@ public class MainController implements Initializable {
                 setGraphic(empty ? null : btn);
             }
         });
-        deleteCol.setPrefWidth(30);
+        deleteCol.setPrefWidth(45);
         deleteCol.setResizable(false);
 
         assigneeTableView.getColumns().addAll(nameCol, respCol, deadlineCol, completedCol, deleteCol);
         assigneeTableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         assigneeTableView.setEditable(true);
+
+        // Detail preview label between table and inline add row
+        Label detailPreview = new Label();
+        detailPreview.setStyle("-fx-padding: 6 8; -fx-background-color: #f0f8ff; -fx-border-color: #4a90d9; -fx-border-radius: 3; -fx-background-radius: 3; -fx-font-size: 12px;");
+        detailPreview.setVisible(false);
+        detailPreview.setMaxWidth(Double.MAX_VALUE);
+        detailPreview.setWrapText(true);
+
+        VBox assigneeVBox = (VBox) assigneeTableView.getParent();
+        assigneeVBox.getChildren().add(1, detailPreview);
+
+        // Cell click → update detail preview
+        assigneeTableView.getSelectionModel().setCellSelectionEnabled(true);
+        assigneeTableView.getFocusModel().focusedCellProperty().addListener((obs, oldCell, newCell) -> {
+            if (newCell.getRow() < 0 || newCell.getTableColumn() == completedCol || newCell.getTableColumn() == deleteCol) {
+                detailPreview.setVisible(false);
+                return;
+            }
+            Assignee item = assigneeTableView.getItems().get(newCell.getRow());
+            if (item == null) {
+                detailPreview.setVisible(false);
+                return;
+            }
+            String colName = newCell.getTableColumn().getText();
+            String value;
+            if (newCell.getTableColumn() == nameCol) {
+                value = item.getName();
+            } else if (newCell.getTableColumn() == respCol) {
+                value = item.getResponsibility();
+            } else if (newCell.getTableColumn() == deadlineCol) {
+                value = item.getDeadline() != null ? item.getDeadline().toString() : "无";
+            } else {
+                detailPreview.setVisible(false);
+                return;
+            }
+            detailPreview.setText(colName + ": " + value);
+            detailPreview.setVisible(true);
+        });
     }
 
     private void refreshAssigneeTable() {
