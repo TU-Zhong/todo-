@@ -60,10 +60,9 @@ public class SyncService {
                 System.err.println("[Sync] pre-push pull failed (ignored): " + e.getMessage());
             }
             onDataChanged();
-            String result = runGit("push", "-u", url, config.getBranch());
-            String msg = result.isEmpty() ? "推送成功" : result;
+            runGit("push", "-u", url, config.getBranch());
             reportStatus("推送成功: " + java.time.LocalDateTime.now().toString().substring(0, 16));
-            return msg;
+            return "推送成功";
         } catch (Exception e) {
             System.err.println("[Sync] push exception: " + e.toString());
             String msg = "推送失败: " + e.getMessage();
@@ -79,13 +78,12 @@ public class SyncService {
             ensureSyncRepo();
             String url = buildAuthUrl();
             System.err.println("[Sync] pull authUrl=" + url.replaceAll(":.*@", ":****@"));
-            String result = runGit("pull", url, config.getBranch(), "--allow-unrelated-histories");
+            runGit("pull", url, config.getBranch(), "--allow-unrelated-histories");
             if (Files.exists(SYNC_DATA_FILE)) {
                 Files.copy(SYNC_DATA_FILE, DATA_FILE, StandardCopyOption.REPLACE_EXISTING);
             }
-            String msg = result.isEmpty() ? "拉取成功" : result;
             reportStatus("拉取成功: " + java.time.LocalDateTime.now().toString().substring(0, 16));
-            return msg;
+            return "拉取成功";
         } catch (Exception e) {
             System.err.println("[Sync] pull exception: " + e.toString());
             String msg = "拉取失败: " + e.getMessage();
