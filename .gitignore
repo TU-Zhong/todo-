@@ -6,3 +6,5 @@ dist/
 Todo.zip
 todo-data.json.bak.*
 todo-data.json.tmp
+sync-data/
+sync-config.json
