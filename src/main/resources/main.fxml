@@ -106,7 +106,7 @@
                             </HBox>
 
                             <Label text="备注"/>
-                            <TextArea fx:id="detailNotes" promptText="任务备注..." prefHeight="80" wrapText="true"/>
+                            <TextArea fx:id="detailNotes" promptText="任务备注..." VBox.vgrow="ALWAYS" wrapText="true"/>
                         </VBox>
                     </Tab>
 
