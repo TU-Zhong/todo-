@@ -7,6 +7,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableView?>
@@ -36,7 +37,7 @@
 
             <Label text="选择日期" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
             <DatePicker fx:id="datePicker" maxWidth="Infinity"
-                        onAction="#onDateChanged"/>
+                        onAction="#onDateChanged" editable="false"/>
 
             <Separator/>
 
@@ -50,89 +51,88 @@
         </VBox>
     </left>
 
-    <!-- ===== 右侧详情面板 ===== -->
-    <right>
-        <VBox spacing="12" style="-fx-background-color: #f8f8f8; -fx-padding: 16;" prefWidth="280"
-              fx:id="detailPanel">
-            <Label text="任务详情" style="-fx-font-weight: bold; -fx-font-size: 16px;"/>
-
-            <TabPane fx:id="detailTabPane" VBox.vgrow="ALWAYS">
-                <Tab text="基本信息" closable="false">
-                    <VBox spacing="8" style="-fx-padding: 8 0 0 0;">
-                        <Label text="标题"/>
-                        <TextField fx:id="detailTitle" promptText="任务标题"/>
-
-                        <Label text="安排日期"/>
-                        <DatePicker fx:id="detailScheduledTime" maxWidth="Infinity"/>
-
-                        <Label text="截止日期（可选）"/>
-                        <DatePicker fx:id="detailDeadline" maxWidth="Infinity"/>
-
-                        <Label text="任务等级"/>
-                        <ComboBox fx:id="priorityCombo" maxWidth="Infinity" promptText="无"/>
-
-                        <Label text="提醒时间（可选）"/>
-                        <HBox spacing="8">
-                            <DatePicker fx:id="reminderDatePicker" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                            <ComboBox fx:id="reminderHourCombo" prefWidth="70" promptText="时"/>
-                            <ComboBox fx:id="reminderMinuteCombo" prefWidth="70" promptText="分"/>
-                        </HBox>
-
-                        <Label text="备注"/>
-                        <TextArea fx:id="detailNotes" promptText="任务备注..." prefHeight="80" wrapText="true"/>
-                    </VBox>
-                </Tab>
-
-                <Tab text="责任人" closable="false">
-                    <VBox spacing="8" style="-fx-padding: 8 0 0 0;">
-                        <TableView fx:id="assigneeTableView" VBox.vgrow="ALWAYS" prefHeight="200">
-                            <placeholder><Label text="暂无责任人"/></placeholder>
-                        </TableView>
-
-                        <HBox spacing="4">
-                            <TextField fx:id="assigneeNameField" promptText="姓名" HBox.hgrow="ALWAYS" prefWidth="70"/>
-                            <TextField fx:id="assigneeRespField" promptText="事项" HBox.hgrow="ALWAYS" prefWidth="70"/>
-                            <DatePicker fx:id="assigneeDeadlinePicker" prefWidth="90" promptText="截止"/>
-                            <Button text="+" onAction="#addAssignee"
-                                    style="-fx-background-color: #5cb85c; -fx-text-fill: white; -fx-font-weight: bold;"/>
-                        </HBox>
-                    </VBox>
-                </Tab>
-            </TabPane>
-
-            <Button text="保存修改" maxWidth="Infinity" onAction="#saveTaskDetail"
-                    style="-fx-background-color: #5cb85c; -fx-text-fill: white;"/>
-            <Button text="删除任务" maxWidth="Infinity" onAction="#deleteTask"
-                    style="-fx-background-color: #d9534f; -fx-text-fill: white;"/>
-        </VBox>
-    </right>
-
-    <!-- ===== 中部任务列表 ===== -->
+    <!-- ===== 中部：可拖拽分割的任务区 + 详情面板 ===== -->
     <center>
-        <StackPane>
-            <!-- 任务列表（默认可见） -->
-            <VBox spacing="8" style="-fx-padding: 16;" fx:id="taskListContainer">
-                <Label text="任务列表" style="-fx-font-weight: bold; -fx-font-size: 16px;" fx:id="taskListLabel"/>
-                <ListView fx:id="taskListView" VBox.vgrow="ALWAYS"/>
-                <HBox spacing="8">
-                    <TextField fx:id="newTaskInput" promptText="输入新任务标题..." HBox.hgrow="ALWAYS"/>
-                    <Button text="新增" onAction="#addTask"
-                            style="-fx-background-color: #5cb85c; -fx-text-fill: white;"/>
-                </HBox>
-            </VBox>
+        <SplitPane dividerPositions="0.62">
+            <!-- 任务列表区 -->
+            <StackPane>
+                <VBox spacing="8" style="-fx-padding: 16;" fx:id="taskListContainer">
+                    <Label text="任务列表" style="-fx-font-weight: bold; -fx-font-size: 16px;" fx:id="taskListLabel"/>
+                    <ListView fx:id="taskListView" VBox.vgrow="ALWAYS"/>
+                    <HBox spacing="8">
+                        <TextField fx:id="newTaskInput" promptText="输入新任务标题..." HBox.hgrow="ALWAYS"/>
+                        <Button text="新增" onAction="#addTask"
+                                style="-fx-background-color: #5cb85c; -fx-text-fill: white;"/>
+                    </HBox>
+                </VBox>
 
-            <!-- 已完成项目列表（默认隐藏） -->
-            <VBox spacing="8" style="-fx-padding: 16;" fx:id="completedListContainer" visible="false">
-                <Label text="已完成项目" style="-fx-font-weight: bold; -fx-font-size: 16px;"/>
-                <TableView fx:id="completedTableView" VBox.vgrow="ALWAYS">
-                    <placeholder><Label text="暂无已完成项目"/></placeholder>
-                </TableView>
-                <HBox spacing="8">
-                    <Button text="返回任务列表" onAction="#toggleCompletedView"
-                            style="-fx-background-color: #4a90d9; -fx-text-fill: white;"/>
-                </HBox>
+                <VBox spacing="8" style="-fx-padding: 16;" fx:id="completedListContainer" visible="false">
+                    <Label text="已完成项目" style="-fx-font-weight: bold; -fx-font-size: 16px;"/>
+                    <TableView fx:id="completedTableView" VBox.vgrow="ALWAYS">
+                        <placeholder><Label text="暂无已完成项目"/></placeholder>
+                    </TableView>
+                    <HBox spacing="8">
+                        <Button text="返回任务列表" onAction="#toggleCompletedView"
+                                style="-fx-background-color: #4a90d9; -fx-text-fill: white;"/>
+                    </HBox>
+                </VBox>
+            </StackPane>
+
+            <!-- 详情面板 -->
+            <VBox spacing="12" style="-fx-background-color: #f8f8f8; -fx-padding: 16;"
+                  fx:id="detailPanel" minWidth="240" prefWidth="300">
+                <Label text="任务详情" style="-fx-font-weight: bold; -fx-font-size: 16px;"/>
+
+                <TabPane fx:id="detailTabPane" VBox.vgrow="ALWAYS">
+                    <Tab text="基本信息" closable="false">
+                        <VBox spacing="8" style="-fx-padding: 8 0 0 0;">
+                            <Label text="标题"/>
+                            <TextField fx:id="detailTitle" promptText="任务标题"/>
+
+                            <Label text="安排日期"/>
+                            <DatePicker fx:id="detailScheduledTime" maxWidth="Infinity" editable="false"/>
+
+                            <Label text="截止日期（可选）"/>
+                            <DatePicker fx:id="detailDeadline" maxWidth="Infinity" editable="false"/>
+
+                            <Label text="任务等级"/>
+                            <ComboBox fx:id="priorityCombo" maxWidth="Infinity" promptText="无"/>
+
+                            <Label text="提醒时间（可选）"/>
+                            <HBox spacing="8">
+                                <DatePicker fx:id="reminderDatePicker" HBox.hgrow="ALWAYS" maxWidth="Infinity" editable="false"/>
+                                <ComboBox fx:id="reminderHourCombo" prefWidth="70" promptText="时"/>
+                                <ComboBox fx:id="reminderMinuteCombo" prefWidth="70" promptText="分"/>
+                            </HBox>
+
+                            <Label text="备注"/>
+                            <TextArea fx:id="detailNotes" promptText="任务备注..." prefHeight="80" wrapText="true"/>
+                        </VBox>
+                    </Tab>
+
+                    <Tab text="责任人" closable="false">
+                        <VBox spacing="8" style="-fx-padding: 8 0 0 0;">
+                            <TableView fx:id="assigneeTableView" VBox.vgrow="ALWAYS" prefHeight="200">
+                                <placeholder><Label text="暂无责任人"/></placeholder>
+                            </TableView>
+
+                            <HBox spacing="4">
+                                <TextField fx:id="assigneeNameField" promptText="姓名" prefWidth="55"/>
+                                <TextField fx:id="assigneeRespField" promptText="负责事项" HBox.hgrow="ALWAYS"/>
+                                <DatePicker fx:id="assigneeDeadlinePicker" prefWidth="90" promptText="截止" editable="false"/>
+                                <Button text="+" onAction="#addAssignee"
+                                        style="-fx-background-color: #5cb85c; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                            </HBox>
+                        </VBox>
+                    </Tab>
+                </TabPane>
+
+                <Button text="保存修改" maxWidth="Infinity" onAction="#saveTaskDetail"
+                        style="-fx-background-color: #5cb85c; -fx-text-fill: white;"/>
+                <Button text="删除任务" maxWidth="Infinity" onAction="#deleteTask"
+                        style="-fx-background-color: #d9534f; -fx-text-fill: white;"/>
             </VBox>
-        </StackPane>
+        </SplitPane>
     </center>
 
 </BorderPane>

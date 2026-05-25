@@ -487,13 +487,12 @@ public class MainController implements Initializable {
         nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
         nameCol.setCellFactory(TextFieldTableCell.forTableColumn());
         nameCol.setOnEditCommit(e -> e.getRowValue().setName(e.getNewValue()));
-        nameCol.setPrefWidth(65);
+        nameCol.setPrefWidth(55);
 
         TableColumn<Assignee, String> respCol = new TableColumn<>("事项");
         respCol.setCellValueFactory(new PropertyValueFactory<>("responsibility"));
         respCol.setCellFactory(TextFieldTableCell.forTableColumn());
         respCol.setOnEditCommit(e -> e.getRowValue().setResponsibility(e.getNewValue()));
-        respCol.setPrefWidth(65);
 
         TableColumn<Assignee, LocalDate> deadlineCol = new TableColumn<>("截止");
         deadlineCol.setCellValueFactory(new PropertyValueFactory<>("deadline"));
@@ -529,6 +528,7 @@ public class MainController implements Initializable {
         deleteCol.setResizable(false);
 
         assigneeTableView.getColumns().addAll(nameCol, respCol, deadlineCol, completedCol, deleteCol);
+        assigneeTableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         assigneeTableView.setEditable(true);
     }
 
@@ -554,5 +554,6 @@ public class MainController implements Initializable {
         priorityCol.setPrefWidth(60);
 
         completedTableView.getColumns().addAll(titleCol, dateCol, priorityCol);
+        completedTableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
     }
 }
