@@ -207,6 +207,22 @@ public class MainController implements Initializable {
     }
 
     @FXML
+    private void addAssignee() {
+        if (selectedTask == null) return;
+        String name = assigneeNameField.getText().trim();
+        if (name.isEmpty()) return;
+        Assignee a = new Assignee();
+        a.setName(name);
+        a.setResponsibility(assigneeRespField.getText().trim());
+        a.setDeadline(assigneeDeadlinePicker.getValue());
+        selectedTask.getAssignees().add(a);
+        refreshAssigneeTable();
+        assigneeNameField.clear();
+        assigneeRespField.clear();
+        assigneeDeadlinePicker.setValue(null);
+    }
+
+    @FXML
     private void deleteTask() {
         if (selectedTask == null) return;
         allTasks.remove(selectedTask);
