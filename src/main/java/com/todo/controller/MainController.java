@@ -685,13 +685,10 @@ public class MainController implements Initializable {
     }
 
     private void showInlineFieldInDetail(String label, String value, Assignee assignee) {
-        if (editingField[0] != null) {
-            if (editingAssignee[0] != null) {
-                saveAssigneeField(editingAssignee[0], editingField[0], detailArea.getText());
-                refreshAssigneeTable();
-            } else {
-                writeToInlineField(editingField[0], detailArea.getText());
-            }
+        // Only auto-save if switching from a table cell edit
+        if (editingAssignee[0] != null && editingField[0] != null) {
+            saveAssigneeField(editingAssignee[0], editingField[0], detailArea.getText());
+            refreshAssigneeTable();
         }
         detailArea.setText(value != null ? value : "");
         detailContainer.setVisible(true);
