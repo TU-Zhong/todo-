@@ -14,6 +14,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.Cursor;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.CheckBoxTableCell;
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -75,6 +76,9 @@ public class MainController implements Initializable {
     @FXML private Button syncCommitBtn;
     @FXML private Button syncPushBtn;
     @FXML private Button syncPullBtn;
+    @FXML private HBox overdueHeader;
+    @FXML private Label overdueCountLabel;
+    @FXML private Button overdueToggleBtn;
 
     private TaskStorage storage;
     private List<Task> allTasks;
@@ -83,6 +87,7 @@ public class MainController implements Initializable {
     private ReminderService reminderService;
     private NotificationHelper notifier;
     private boolean showingCompleted = false;
+    private boolean showOverdueSection = true;
 
     // Assignee table columns (fields so cell click handler can access them)
     private TableColumn<Assignee, String> nameCol;
@@ -462,6 +467,12 @@ public class MainController implements Initializable {
         }
     }
 
+    @FXML
+    private void toggleOverdueSection() {
+        showOverdueSection = !showOverdueSection;
+        refreshTaskList();
+    }
+
     private void refreshCompletedView() {
         List<Task> completed = filterCompletedTasks();
         completedTableView.setItems(FXCollections.observableArrayList(completed));
@@ -490,9 +501,38 @@ public class MainController implements Initializable {
         private final CheckBox checkBox = new CheckBox();
         private final Label titleLabel = new Label();
         private final Label priorityBadge = new Label();
-        private final HBox hbox = new HBox(8, checkBox, priorityBadge, titleLabel);
+        private final Label taskOverdueBadge = new Label("任务超时");
+        private final Label assigneeOverdueBadge = new Label("责任人超时");
+        private final HBox badgeBox = new HBox(4, taskOverdueBadge, assigneeOverdueBadge);
+        private final Region spacer = new Region();
+        private final HBox hbox = new HBox(8, checkBox, priorityBadge, titleLabel, spacer, badgeBox);
 
         public TaskCell() {
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+            badgeBox.setAlignment(Pos.CENTER_RIGHT);
+
+            taskOverdueBadge.setStyle("-fx-background-color: #d9534f; -fx-text-fill: white; -fx-padding: 1 6; -fx-background-radius: 3; -fx-font-size: 10px;");
+            taskOverdueBadge.setCursor(javafx.scene.Cursor.HAND);
+            taskOverdueBadge.setOnMouseClicked(e -> {
+                Task task = getItem();
+                if (task != null) {
+                    taskListView.getSelectionModel().select(task);
+                    detailTabPane.getSelectionModel().select(0);
+                }
+                e.consume();
+            });
+
+            assigneeOverdueBadge.setStyle("-fx-background-color: #f0ad4e; -fx-text-fill: white; -fx-padding: 1 6; -fx-background-radius: 3; -fx-font-size: 10px;");
+            assigneeOverdueBadge.setCursor(javafx.scene.Cursor.HAND);
+            assigneeOverdueBadge.setOnMouseClicked(e -> {
+                Task task = getItem();
+                if (task != null) {
+                    taskListView.getSelectionModel().select(task);
+                    detailTabPane.getSelectionModel().select(1);
+                }
+                e.consume();
+            });
+
             checkBox.setOnAction(e -> {
                 Task task = getItem();
                 if (task != null) {
@@ -576,6 +616,20 @@ public class MainController implements Initializable {
                 } else {
                     priorityBadge.setVisible(false);
                 }
+
+                boolean taskOd = isTaskOverdue(task);
+                boolean assigneeOd = hasAssigneeOverdue(task);
+                taskOverdueBadge.setVisible(taskOd);
+                assigneeOverdueBadge.setVisible(assigneeOd);
+
+                if (taskOd) {
+                    setStyle("-fx-border-color: transparent transparent transparent #d9534f; -fx-border-width: 0 0 0 3;");
+                } else if (assigneeOd) {
+                    setStyle("-fx-border-color: transparent transparent transparent #f0ad4e; -fx-border-width: 0 0 0 3;");
+                } else {
+                    setStyle("");
+                }
+
                 setGraphic(hbox);
             }
         }
