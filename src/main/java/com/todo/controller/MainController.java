@@ -200,6 +200,19 @@ public class MainController implements Initializable {
         }
     }
 
+    private boolean isTaskOverdue(Task task) {
+        return task.getDeadline() != null
+                && task.getDeadline().isBefore(LocalDate.now())
+                && !task.isCompleted();
+    }
+
+    private boolean hasAssigneeOverdue(Task task) {
+        return task.getAssignees().stream().anyMatch(a ->
+                a.getDeadline() != null
+                        && a.getDeadline().isBefore(LocalDateTime.now())
+                        && !a.isCompleted());
+    }
+
     // ===== 任务 CRUD =====
 
     @FXML
@@ -963,5 +976,11 @@ public class MainController implements Initializable {
 
         completedTableView.getColumns().addAll(titleCol, dateCol, priorityCol);
         completedTableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+
+        completedTableView.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null) {
+                showTaskDetail(newVal);
+            }
+        });
     }
 }
