@@ -1,0 +1,88 @@
+<h2>Git Sync UI — Where Should It Live?</h2>
+<p class="subtitle">Three options for placing the sync configuration and controls</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Settings Dialog (Pop-up Window)</h3>
+      <p>Click a gear/sync icon → opens a separate dialog window with tabs for config + sync</p>
+      <div class="mockup" style="max-width:350px;">
+        <div class="mockup-header">Sync Settings Dialog</div>
+        <div class="mockup-body" style="padding:12px;font-size:11px;">
+          <div style="display:flex;border-bottom:2px solid #4a90d9;">
+            <div style="padding:6px 10px;background:#4a90d9;color:white;font-size:11px;">仓库配置</div>
+            <div style="padding:6px 10px;color:#666;font-size:11px;">同步操作</div>
+          </div>
+          <div style="padding:8px;">
+            <div class="label">远程仓库 URL</div>
+            <input class="mock-input" placeholder="https://github.com/user/repo.git" style="width:100%;box-sizing:border-box;">
+            <div class="label" style="margin-top:6px;">用户名</div>
+            <input class="mock-input" placeholder="your-username" style="width:100%;box-sizing:border-box;">
+            <div class="label" style="margin-top:6px;">密码 / Token</div>
+            <input class="mock-input" type="password" placeholder="••••••••" style="width:100%;box-sizing:border-box;">
+            <button class="mock-button" style="background:#5cb85c;color:white;width:100%;margin-top:8px;">保存配置</button>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:#999;">独立窗口，不影响主界面布局。适合偶尔配置的场景。</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Left Sidebar Panel</h3>
+      <p>Add sync section to the existing left navigation panel with a sync button</p>
+      <div class="mockup" style="max-width:180px;">
+        <div class="mockup-header">Left Sidebar</div>
+        <div class="mockup-body" style="padding:8px;font-size:10px;">
+          <p style="font-weight:bold;margin:0 0 4px 0;">视图切换</p>
+          <button class="mock-button" style="width:100%;">每日视图</button>
+          <button class="mock-button" style="width:100%;">每周视图</button>
+          <hr>
+          <button class="mock-button" style="width:100%;">已完成项目</button>
+          <hr style="margin:8px 0;">
+          <p style="font-weight:bold;margin:0 0 4px 0;">同步</p>
+          <button class="mock-button" style="width:100%;background:#5bc0de;color:white;">配置仓库</button>
+          <button class="mock-button" style="width:100%;background:#5cb85c;color:white;margin-top:4px;">⬇ 拉取</button>
+          <button class="mock-button" style="width:100%;background:#5cb85c;color:white;margin-top:4px;">⬆ 推送</button>
+          <p style="font-size:8px;color:#999;margin-top:4px;">上次同步: 10分钟前</p>
+        </div>
+      </div>
+      <p style="font-size:12px;color:#999;">始终可见，方便频繁同步。占用左侧空间。</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Detail Panel Tab (推荐)</h3>
+      <p>Add a "同步" tab in the right detail panel's TabPane alongside "基本信息" and "责任人"</p>
+      <div class="mockup" style="max-width:300px;">
+        <div class="mockup-header">Right Detail Panel</div>
+        <div class="mockup-body" style="padding:0;font-size:11px;">
+          <div style="display:flex;border-bottom:2px solid #4a90d9;">
+            <div style="padding:6px 8px;color:#666;">基本信息</div>
+            <div style="padding:6px 8px;color:#666;">责任人</div>
+            <div style="padding:6px 8px;background:#4a90d9;color:white;">同步</div>
+          </div>
+          <div style="padding:10px;">
+            <div class="label">远程仓库</div>
+            <input class="mock-input" placeholder="https://..." style="width:100%;box-sizing:border-box;">
+            <div class="label" style="margin-top:6px;">用户名</div>
+            <input class="mock-input" placeholder="username" style="width:100%;box-sizing:border-box;">
+            <div class="label" style="margin-top:6px;">密码/Token</div>
+            <input class="mock-input" type="password" style="width:100%;box-sizing:border-box;">
+            <button class="mock-button" style="background:#5cb85c;color:white;width:100%;margin-top:6px;">保存</button>
+            <hr>
+            <button class="mock-button" style="background:#5bc0de;color:white;width:100%;">⬇ 拉取</button>
+            <button class="mock-button" style="background:#5cb85c;color:white;width:100%;margin-top:4px;">⬆ 推送</button>
+            <p style="font-size:10px;color:#999;margin-top:4px;">上次: 10分钟前</p>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:#999;">利用现有TabPane结构，自然融入。选中任务后显示，无任务时也可看到同步tab。</p>
+    </div>
+  </div>
+</div>

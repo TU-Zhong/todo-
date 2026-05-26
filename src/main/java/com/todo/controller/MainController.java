@@ -120,8 +120,8 @@ public class MainController implements Initializable {
     private final Assignee[] editingAssignee = {null};
     private final String[] editingField = {null};
 
-    private static final String ACTIVE_BTN_STYLE = "-fx-background-color: #4a90d9; -fx-text-fill: white;";
-    private static final String INACTIVE_BTN_STYLE = "";
+    private static final String ACTIVE_BTN_STYLE = "-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: 400; -fx-background-radius: 20; -fx-padding: 8 18;";
+    private static final String INACTIVE_BTN_STYLE = "-fx-background-color: transparent; -fx-text-fill: #0066cc; -fx-font-size: 14px; -fx-font-weight: 400; -fx-border-color: #0066cc; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 8 18;";
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -205,8 +205,8 @@ public class MainController implements Initializable {
             overdueCountLabel.setText("⏰ 已超时 (" + overdueCount + ")");
             overdueToggleBtn.setText(showOverdueSection ? "▲ 隐藏" : "▼ 显示");
             overdueToggleBtn.setStyle(showOverdueSection
-                    ? "-fx-background-color: transparent; -fx-text-fill: #888; -fx-font-size: 12px; -fx-cursor: hand;"
-                    : "-fx-background-color: #d9534f; -fx-text-fill: white; -fx-font-size: 12px; -fx-cursor: hand;");
+                    ? "-fx-background-color: transparent; -fx-text-fill: #7a7a7a; -fx-font-size: 12px;"
+                    : "-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 12px; -fx-background-radius: 20; -fx-padding: 4 14;");
             overdueCard.setVisible(true);
             overdueCard.setManaged(true);
             if (showOverdueSection) {
@@ -457,10 +457,14 @@ public class MainController implements Initializable {
     private void doLocalCommit() {
         storage.save(allTasks);
         try { com.todo.sync.SyncService.onDataChanged(); } catch (Exception ignored) {}
-        syncSettingsBtn.setText("已提交 ✓");
+        syncSettingsBtn.setText("已提交");
+        syncSettingsBtn.setStyle("-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: 400; -fx-background-radius: 20; -fx-padding: 8 18;");
         new Thread(() -> {
             try { Thread.sleep(2000); } catch (Exception ignored) {}
-            javafx.application.Platform.runLater(() -> syncSettingsBtn.setText("同步设置"));
+            javafx.application.Platform.runLater(() -> {
+                syncSettingsBtn.setText("同步设置");
+                syncSettingsBtn.setStyle("-fx-background-color: #f5f5f7; -fx-text-fill: #1d1d1f; -fx-font-size: 14px; -fx-font-weight: 400; -fx-border-color: #e0e0e0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 18;");
+            });
         }).start();
     }
 
@@ -513,15 +517,15 @@ public class MainController implements Initializable {
             completedListContainer.setVisible(true);
             abandonedListContainer.setVisible(false);
             completedViewBtn.setText("返回任务");
-            completedViewBtn.setStyle("-fx-background-color: #4a90d9; -fx-text-fill: white;");
-            abandonedViewBtn.setText("🗑 废弃任务");
-            abandonedViewBtn.setStyle("-fx-background-color: #999; -fx-text-fill: white;");
+            completedViewBtn.setStyle("-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: 400; -fx-background-radius: 20; -fx-padding: 8 18;");
+            abandonedViewBtn.setText("废弃任务");
+            abandonedViewBtn.setStyle("-fx-background-color: #f5f5f7; -fx-text-fill: #7a7a7a; -fx-font-size: 14px; -fx-font-weight: 400; -fx-border-color: #e0e0e0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 18;");
             refreshCompletedView();
         } else {
             taskListContainer.setVisible(true);
             completedListContainer.setVisible(false);
             completedViewBtn.setText("已完成项目");
-            completedViewBtn.setStyle("-fx-background-color: #5bc0de; -fx-text-fill: white;");
+            completedViewBtn.setStyle("-fx-background-color: #f5f5f7; -fx-text-fill: #1d1d1f; -fx-font-size: 14px; -fx-font-weight: 400; -fx-border-color: #e0e0e0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 18;");
         }
     }
 
@@ -536,13 +540,13 @@ public class MainController implements Initializable {
             completedViewBtn.setText("已完成项目");
             completedViewBtn.setStyle("-fx-background-color: #5bc0de; -fx-text-fill: white;");
             abandonedViewBtn.setText("返回任务");
-            abandonedViewBtn.setStyle("-fx-background-color: #4a90d9; -fx-text-fill: white;");
+            abandonedViewBtn.setStyle("-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: 400; -fx-background-radius: 20; -fx-padding: 8 18;");
             refreshAbandonedView();
         } else {
             taskListContainer.setVisible(true);
             abandonedListContainer.setVisible(false);
-            abandonedViewBtn.setText("🗑 废弃任务");
-            abandonedViewBtn.setStyle("-fx-background-color: #999; -fx-text-fill: white;");
+            abandonedViewBtn.setText("废弃任务");
+            abandonedViewBtn.setStyle("-fx-background-color: #f5f5f7; -fx-text-fill: #7a7a7a; -fx-font-size: 14px; -fx-font-weight: 400; -fx-border-color: #e0e0e0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 18;");
         }
     }
 
@@ -733,7 +737,7 @@ public class MainController implements Initializable {
             HBox.setHgrow(spacer, Priority.ALWAYS);
             badgeBox.setAlignment(Pos.CENTER_RIGHT);
 
-            taskOverdueBadge.setStyle("-fx-background-color: #d9534f; -fx-text-fill: white; -fx-padding: 1 6; -fx-background-radius: 3; -fx-font-size: 10px;");
+            taskOverdueBadge.setStyle("-fx-background-color: #d9534f; -fx-text-fill: white; -fx-padding: 2 8; -fx-background-radius: 11; -fx-font-size: 11px;");
             taskOverdueBadge.setCursor(javafx.scene.Cursor.HAND);
             taskOverdueBadge.setOnMouseClicked(e -> {
                 Task task = getItem();
@@ -744,7 +748,7 @@ public class MainController implements Initializable {
                 e.consume();
             });
 
-            assigneeOverdueBadge.setStyle("-fx-background-color: #f0ad4e; -fx-text-fill: white; -fx-padding: 1 6; -fx-background-radius: 3; -fx-font-size: 10px;");
+            assigneeOverdueBadge.setStyle("-fx-background-color: #f0ad4e; -fx-text-fill: white; -fx-padding: 2 8; -fx-background-radius: 11; -fx-font-size: 11px;");
             assigneeOverdueBadge.setCursor(javafx.scene.Cursor.HAND);
             assigneeOverdueBadge.setOnMouseClicked(e -> {
                 Task task = getItem();
@@ -840,13 +844,13 @@ public class MainController implements Initializable {
                     priorityBadge.setText(priority);
                     switch (priority) {
                         case "高":
-                            priorityBadge.setStyle("-fx-background-color: #d9534f; -fx-text-fill: white; -fx-padding: 1 6; -fx-background-radius: 3; -fx-font-size: 10px;");
+                            priorityBadge.setStyle("-fx-background-color: #d9534f; -fx-text-fill: white; -fx-padding: 2 8; -fx-background-radius: 11; -fx-font-size: 11px;");
                             break;
                         case "中":
-                            priorityBadge.setStyle("-fx-background-color: #f0ad4e; -fx-text-fill: white; -fx-padding: 1 6; -fx-background-radius: 3; -fx-font-size: 10px;");
+                            priorityBadge.setStyle("-fx-background-color: #f0ad4e; -fx-text-fill: white; -fx-padding: 2 8; -fx-background-radius: 11; -fx-font-size: 11px;");
                             break;
                         case "低":
-                            priorityBadge.setStyle("-fx-background-color: #5bc0de; -fx-text-fill: white; -fx-padding: 1 6; -fx-background-radius: 3; -fx-font-size: 10px;");
+                            priorityBadge.setStyle("-fx-background-color: #0066cc; -fx-text-fill: white; -fx-padding: 2 8; -fx-background-radius: 11; -fx-font-size: 11px;");
                             break;
                     }
                 } else {
@@ -887,7 +891,7 @@ public class MainController implements Initializable {
                 switch (item) {
                     case "高": setStyle("-fx-background-color: #d9534f; -fx-text-fill: white;"); break;
                     case "中": setStyle("-fx-background-color: #f0ad4e; -fx-text-fill: white;"); break;
-                    case "低": setStyle("-fx-background-color: #5bc0de; -fx-text-fill: white;"); break;
+                    case "低": setStyle("-fx-background-color: #0066cc; -fx-text-fill: white;"); break;
                     default: setStyle(""); break;
                 }
             }
@@ -1035,7 +1039,7 @@ public class MainController implements Initializable {
 
         // Save button below the detail area
         saveDetailBtn = new Button("保存");
-        saveDetailBtn.setStyle("-fx-background-color: #4a90d9; -fx-text-fill: white; -fx-font-size: 11px;");
+        saveDetailBtn.setStyle("-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 12px; -fx-background-radius: 20; -fx-padding: 6 16;");
         saveDetailBtn.setVisible(false);
         saveDetailBtn.setOnAction(e -> {
             if (editingField[0] != null) {

@@ -1,0 +1,111 @@
+<h2>Assignee Tab — Detail Preview Area</h2>
+<p class="subtitle">Replace Tooltip with a clickable detail area below the table</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Detail Label Below Table</h3>
+      <div class="mockup" style="max-width:300px;">
+        <div class="mockup-header">👥 责任人 Tab</div>
+        <div class="mockup-body" style="padding:8px;font-size:11px;">
+          <table style="width:100%;border-collapse:collapse;">
+            <tr style="background:#4a90d9;color:white;">
+              <th style="padding:4px;text-align:left;">姓名</th>
+              <th style="padding:4px;text-align:left;">事项</th>
+              <th style="padding:4px;text-align:left;">截止</th>
+              <th style="padding:4px;">✓</th>
+              <th style="padding:4px;"></th>
+            </tr>
+            <tr style="border-bottom:1px solid #eee;background:#e8f0fe;">
+              <td style="padding:4px;">张三</td>
+              <td style="padding:4px;">前端页面开发...</td>
+              <td style="padding:4px;">05-28</td>
+              <td style="padding:4px;text-align:center;">☐</td>
+              <td style="padding:4px;text-align:center;"><span style="color:#d9534f;">删除</span></td>
+            </tr>
+            <tr style="border-bottom:1px solid #eee;">
+              <td style="padding:4px;">李四</td>
+              <td style="padding:4px;">代码审查</td>
+              <td style="padding:4px;">05-26</td>
+              <td style="padding:4px;text-align:center;">☑</td>
+              <td style="padding:4px;text-align:center;"><span style="color:#d9534f;">删除</span></td>
+            </tr>
+          </table>
+          <div style="margin-top:6px;padding:6px;background:#fffde7;border:1px solid #e0e0e0;border-radius:3px;font-size:11px;">
+            <span style="color:#999;">选中: </span><strong>张三</strong> — 前端页面开发与交互设计 — 截止: 2026-05-28
+          </div>
+          <div style="display:flex;gap:4px;margin-top:6px;">
+            <input class="mock-input" placeholder="姓名" style="flex:1;font-size:10px;">
+            <input class="mock-input" placeholder="负责事项" style="flex:2;font-size:10px;">
+            <input class="mock-input" placeholder="截止" style="width:60px;font-size:10px;">
+            <button class="mock-button" style="background:#5cb85c;color:white;font-size:10px;padding:3px 6px;">+</button>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:#999;margin-top:6px;">A single-line label below the table shows the selected assignee's full details. Clean, instant, no delay.</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Multi-line TextArea Below Table</h3>
+      <div class="mockup" style="max-width:300px;">
+        <div class="mockup-header">👥 责任人 Tab</div>
+        <div class="mockup-body" style="padding:8px;font-size:11px;">
+          <table style="width:100%;border-collapse:collapse;">
+            <tr style="background:#4a90d9;color:white;">
+              <th style="padding:4px;text-align:left;">姓名</th>
+              <th style="padding:4px;text-align:left;">事项</th>
+              <th style="padding:4px;text-align:left;">截止</th>
+              <th style="padding:4px;">✓</th>
+              <th style="padding:4px;"></th>
+            </tr>
+            <tr style="border-bottom:1px solid #eee;background:#e8f0fe;">
+              <td style="padding:4px;">张三</td>
+              <td style="padding:4px;">前端页面开发...</td>
+              <td style="padding:4px;">05-28</td>
+              <td style="padding:4px;text-align:center;">☐</td>
+              <td style="padding:4px;text-align:center;"><span style="color:#d9534f;">删除</span></td>
+            </tr>
+          </table>
+          <div style="margin-top:4px;padding:6px;background:#f5f5f5;border:1px solid #e0e0e0;border-radius:3px;font-size:11px;">
+            <div><strong>姓名:</strong> 张三</div>
+            <div><strong>负责事项:</strong> 前端页面开发与交互设计实现</div>
+            <div><strong>截止日期:</strong> 2026-05-28</div>
+            <div><strong>分配时间:</strong> 2026-05-25 14:30</div>
+          </div>
+          <div style="display:flex;gap:4px;margin-top:4px;">
+            <input class="mock-input" placeholder="姓名" style="flex:1;font-size:10px;">
+            <input class="mock-input" placeholder="负责事项" style="flex:2;font-size:10px;">
+            <input class="mock-input" placeholder="截止" style="width:60px;font-size:10px;">
+            <button class="mock-button" style="background:#5cb85c;color:white;font-size:10px;padding:3px 6px;">+</button>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:#999;margin-top:6px;">Multi-field detail card shows all assignee info. More info but takes more vertical space.</p>
+    </div>
+  </div>
+</div>
+
+<hr style="margin:24px 0;">
+
+<h2>Delete Column Fix</h2>
+<p class="subtitle">The "删除" text is hidden because the column is only 30px wide</p>
+
+<div class="mockup" style="max-width:300px;">
+  <div class="mockup-header">Fix: Widen delete column from 30px → 45px</div>
+  <div class="mockup-body" style="padding:12px;font-size:12px;">
+    <table style="width:100%;border-collapse:collapse;">
+      <tr style="background:#4a90d9;color:white;">
+        <th style="padding:4px;text-align:left;">姓名</th>
+        <th style="padding:4px;text-align:left;">事项</th>
+        <th style="padding:4px;text-align:left;">截止</th>
+        <th style="padding:4px;text-align:center;width:30px;">✓</th>
+        <th style="padding:4px;text-align:center;width:45px;">删除</th>
+      </tr>
+    </table>
+    <p style="font-size:11px;color:#999;margin-top:6px;">Column header now says "删除" instead of empty, and width accommodates Chinese text.</p>
+  </div>
+</div>

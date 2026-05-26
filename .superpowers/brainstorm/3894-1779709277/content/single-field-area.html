@@ -1,0 +1,154 @@
+<h2>Single-Field Shared Detail Area</h2>
+<p class="subtitle">One input field below the table for both viewing and editing clicked content</p>
+
+<h3>Before Clicking (idle state)</h3>
+<div class="mockup" style="max-width:400px;">
+  <div class="mockup-header">👥 责任人 Tab</div>
+  <div class="mockup-body" style="padding:8px;font-size:11px;">
+    <table style="width:100%;border-collapse:collapse;">
+      <tr style="background:#4a90d9;color:white;">
+        <th style="padding:4px;text-align:left;">姓名</th><th style="padding:4px;text-align:left;">事项</th>
+        <th style="padding:4px;text-align:left;">截止</th><th style="padding:4px;">✓</th><th style="padding:4px;">删除</th>
+      </tr>
+      <tr style="border-bottom:1px solid #eee;">
+        <td style="padding:4px;cursor:pointer;">张三</td>
+        <td style="padding:4px;cursor:pointer;">前端开发与交互设计...</td>
+        <td style="padding:4px;cursor:pointer;">2026-05-28</td>
+        <td style="padding:4px;text-align:center;">☐</td>
+        <td style="padding:4px;text-align:center;"><span style="color:#d9534f;">删除</span></td>
+      </tr>
+    </table>
+
+    <!-- Add row (always visible, 3 fields) -->
+    <div style="display:flex;gap:4px;margin-top:6px;">
+      <input class="mock-input" placeholder="姓名" style="flex:1;font-size:10px;">
+      <input class="mock-input" placeholder="负责事项" style="flex:2;font-size:10px;">
+      <input class="mock-input" placeholder="截止" style="width:65px;font-size:10px;">
+      <button class="mock-button" style="background:#5cb85c;font-size:10px;padding:3px 8px;">+</button>
+    </div>
+
+    <div style="margin-top:2px;border-top:1px solid #eee;padding-top:4px;"></div>
+
+    <!-- Single-field shared area (idle) -->
+    <div style="padding:6px 8px;background:#fafafa;border:1px dashed #ccc;border-radius:3px;text-align:center;">
+      <span style="font-size:10px;color:#bbb;">点击上方表格或输入框查看/编辑详情</span>
+    </div>
+  </div>
+</div>
+
+<h3 style="margin-top:24px;">After Clicking 张三's "事项" Cell</h3>
+<div class="mockup" style="max-width:400px;">
+  <div class="mockup-header">👥 责任人 Tab</div>
+  <div class="mockup-body" style="padding:8px;font-size:11px;">
+    <table style="width:100%;border-collapse:collapse;">
+      <tr style="background:#4a90d9;color:white;">
+        <th style="padding:4px;text-align:left;">姓名</th><th style="padding:4px;text-align:left;">事项</th>
+        <th style="padding:4px;text-align:left;">截止</th><th style="padding:4px;">✓</th><th style="padding:4px;">删除</th>
+      </tr>
+      <tr style="border-bottom:1px solid #eee;">
+        <td style="padding:4px;">张三</td>
+        <td style="padding:4px;background:#fffde7;border:2px solid #f0ad4e;">前端开发与交互设计...</td>
+        <td style="padding:4px;">2026-05-28</td>
+        <td style="padding:4px;text-align:center;">☐</td>
+        <td style="padding:4px;text-align:center;"><span style="color:#d9534f;">删除</span></td>
+      </tr>
+    </table>
+
+    <div style="display:flex;gap:4px;margin-top:6px;">
+      <input class="mock-input" placeholder="姓名" style="flex:1;font-size:10px;">
+      <input class="mock-input" placeholder="负责事项" style="flex:2;font-size:10px;">
+      <input class="mock-input" placeholder="截止" style="width:65px;font-size:10px;">
+      <button class="mock-button" style="background:#5cb85c;font-size:10px;padding:3px 8px;">+</button>
+    </div>
+
+    <div style="margin-top:2px;border-top:1px solid #eee;padding-top:4px;"></div>
+
+    <!-- Single-field shared area (editing "事项") -->
+    <div style="padding:6px 8px;background:#f0f8ff;border:2px solid #4a90d9;border-radius:3px;">
+      <span style="font-size:10px;color:#4a90d9;font-weight:bold;">✎ 事项:</span>
+      <div style="display:flex;gap:4px;margin-top:4px;">
+        <input class="mock-input" value="前端开发与交互设计实现" style="flex:1;font-size:11px;border-color:#4a90d9;">
+        <button class="mock-button" style="background:#4a90d9;color:white;font-size:10px;padding:3px 8px;">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3 style="margin-top:24px;">After Clicking 张三's "姓名" Cell</h3>
+<div class="mockup" style="max-width:400px;">
+  <div class="mockup-header">👥 责任人 Tab</div>
+  <div class="mockup-body" style="padding:8px;font-size:11px;">
+    <table style="width:100%;border-collapse:collapse;">
+      <tr style="background:#4a90d9;color:white;">
+        <th style="padding:4px;text-align:left;">姓名</th><th style="padding:4px;text-align:left;">事项</th>
+        <th style="padding:4px;text-align:left;">截止</th><th style="padding:4px;">✓</th><th style="padding:4px;">删除</th>
+      </tr>
+      <tr style="border-bottom:1px solid #eee;">
+        <td style="padding:4px;background:#fffde7;border:2px solid #f0ad4e;">张三</td>
+        <td style="padding:4px;">前端开发与交互设计...</td>
+        <td style="padding:4px;">2026-05-28</td>
+        <td style="padding:4px;text-align:center;">☐</td>
+        <td style="padding:4px;text-align:center;"><span style="color:#d9534f;">删除</span></td>
+      </tr>
+    </table>
+
+    <div style="display:flex;gap:4px;margin-top:6px;">
+      <input class="mock-input" placeholder="姓名" style="flex:1;font-size:10px;">
+      <input class="mock-input" placeholder="负责事项" style="flex:2;font-size:10px;">
+      <input class="mock-input" placeholder="截止" style="width:65px;font-size:10px;">
+      <button class="mock-button" style="background:#5cb85c;font-size:10px;padding:3px 8px;">+</button>
+    </div>
+
+    <div style="margin-top:2px;border-top:1px solid #eee;padding-top:4px;"></div>
+
+    <!-- Single-field shared area (editing "姓名") - auto-saved previous edit -->
+    <div style="padding:6px 8px;background:#f0f8ff;border:2px solid #4a90d9;border-radius:3px;">
+      <span style="font-size:10px;color:#4a90d9;font-weight:bold;">✎ 姓名:</span>
+      <div style="display:flex;gap:4px;margin-top:4px;">
+        <input class="mock-input" value="张三" style="flex:1;font-size:11px;border-color:#4a90d9;">
+        <button class="mock-button" style="background:#4a90d9;color:white;font-size:10px;padding:3px 8px;">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr style="margin:24px 0;">
+
+<h2>Layout Structure</h2>
+<div class="mockup" style="max-width:450px;">
+  <div class="mockup-header">责任人 Tab Layout</div>
+  <div class="mockup-body" style="padding:12px;font-size:11px;line-height:2;">
+    <pre style="margin:0;">
+┌──────────────────────────────────┐
+│  TableView (责任人列表)           │
+│  姓名  │ 事项 │ 截止 │ ✓ │ 删除  │
+│  张三  │ ... │ 05-28│ ☐ │ 删除  │
+├──────────────────────────────────┤
+│  Add Row (始终可见，3个输入框)     │
+│  [姓名_____] [事项_____] [截止] [+]│
+├──────────────────────────────────┤
+│  Detail Area (单字段查看/编辑区)   │
+│  ✎ 事项: [前端开发与交互设计实现]  │
+│                         [保存]    │
+└──────────────────────────────────┘
+    </pre>
+  </div>
+</div>
+
+<hr style="margin:24px 0;">
+
+<h2>Auto-Save Rules</h2>
+<div style="display:flex;gap:12px;font-size:12px;">
+  <div style="flex:1;padding:8px;background:#e8f5e9;border-radius:4px;">
+    <strong>点击另一个表格单元格</strong>
+    <p>自动保存当前编辑 → 填入新内容</p>
+  </div>
+  <div style="flex:1;padding:8px;background:#e8f5e9;border-radius:4px;">
+    <strong>点击「保存」按钮</strong>
+    <p>保存到对应责任人字段 → 刷新表格</p>
+  </div>
+  <div style="flex:1;padding:8px;background:#fff3e0;border-radius:4px;">
+    <strong>新增责任人（+）</strong>
+    <p>不影响详情区，正常添加</p>
+  </div>
+</div>

@@ -1,0 +1,116 @@
+<h2>Sync Settings Dialog — Detailed Design</h2>
+<p class="subtitle">Pop-up dialog with three tabs: Config, Manual Sync, Auto Sync</p>
+
+<div class="mockup" style="max-width:420px;">
+  <div class="mockup-header">Sync Settings Dialog (弹出窗口)</div>
+  <div class="mockup-body" style="padding:0;font-size:11px;">
+
+    <!-- Tab headers -->
+    <div style="display:flex;border-bottom:2px solid #4a90d9;">
+      <div style="padding:8px 12px;background:#4a90d9;color:white;font-weight:bold;font-size:11px;">仓库配置</div>
+      <div style="padding:8px 12px;color:#666;font-size:11px;">手动同步</div>
+      <div style="padding:8px 12px;color:#666;font-size:11px;">定时同步</div>
+    </div>
+
+    <!-- Tab 1: Repository Config -->
+    <div style="padding:12px;">
+      <div class="label">远程仓库 URL</div>
+      <input class="mock-input" placeholder="https://github.com/username/todo-data.git" style="width:100%;box-sizing:border-box;">
+
+      <div class="label" style="margin-top:8px;">用户名</div>
+      <input class="mock-input" placeholder="your-username" style="width:100%;box-sizing:border-box;">
+
+      <div class="label" style="margin-top:8px;">密码 / Personal Access Token</div>
+      <input class="mock-input" type="password" placeholder="ghp_xxxxxxxxxxxx" style="width:100%;box-sizing:border-box;">
+
+      <div class="label" style="margin-top:8px;">分支</div>
+      <input class="mock-input" value="main" style="width:100%;box-sizing:border-box;">
+
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="mock-button" style="background:#5bc0de;color:white;flex:1;">测试连接</button>
+        <button class="mock-button" style="background:#5cb85c;color:white;flex:1;">保存配置</button>
+      </div>
+      <p style="font-size:9px;color:#999;margin-top:6px;">配置保存在本地 sync-config.json，密码经过 Base64 编码（非加密，仅防肉眼查看）</p>
+    </div>
+  </div>
+</div>
+
+<h3 style="margin-top:24px;">Tab 2: Manual Sync</h3>
+<div class="mockup" style="max-width:420px;">
+  <div class="mockup-header">Sync Settings Dialog — 手动同步 Tab</div>
+  <div class="mockup-body" style="padding:12px;font-size:11px;">
+    <div style="display:flex;border-bottom:2px solid #4a90d9;margin-bottom:10px;">
+      <div style="padding:6px 10px;color:#666;">仓库配置</div>
+      <div style="padding:6px 10px;background:#4a90d9;color:white;">手动同步</div>
+      <div style="padding:6px 10px;color:#666;">定时同步</div>
+    </div>
+
+    <div style="display:flex;gap:8px;">
+      <button class="mock-button" style="background:#5bc0de;color:white;flex:1;font-size:14px;padding:12px;">
+        ⬇ 拉取 (Pull)<br><span style="font-size:10px;">从远程下载最新数据</span>
+      </button>
+      <button class="mock-button" style="background:#5cb85c;color:white;flex:1;font-size:14px;padding:12px;">
+        ⬆ 推送 (Push)<br><span style="font-size:10px;">上传本地数据到远程</span>
+      </button>
+    </div>
+
+    <div style="margin-top:10px;padding:8px;background:#f5f5f5;border-radius:3px;font-size:10px;">
+      <strong>状态:</strong> <span style="color:#5cb85c;">✓ 上次推送成功</span><br>
+      <strong>时间:</strong> 2026-05-25 20:30<br>
+      <strong>冲突处理:</strong> 拉取时如有冲突，保留本地版本并备份远程版本
+    </div>
+
+    <p style="font-size:9px;color:#999;margin-top:6px;">⚠ 拉取会覆盖本地数据，请确保已备份。建议先推送再拉取。</p>
+  </div>
+</div>
+
+<h3 style="margin-top:24px;">Tab 3: Auto Sync</h3>
+<div class="mockup" style="max-width:420px;">
+  <div class="mockup-header">Sync Settings Dialog — 定时同步 Tab</div>
+  <div class="mockup-body" style="padding:12px;font-size:11px;">
+    <div style="display:flex;border-bottom:2px solid #4a90d9;margin-bottom:10px;">
+      <div style="padding:6px 10px;color:#666;">仓库配置</div>
+      <div style="padding:6px 10px;color:#666;">手动同步</div>
+      <div style="padding:6px 10px;background:#4a90d9;color:white;">定时同步</div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+      <input type="checkbox" checked style="width:16px;height:16px;">
+      <span>启用定时同步</span>
+    </div>
+
+    <div class="label">同步间隔（分钟）</div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input class="mock-input" value="30" style="width:80px;">
+      <span style="font-size:10px;color:#999;">建议 15-60 分钟</span>
+    </div>
+
+    <div class="label" style="margin-top:8px;">同步方向</div>
+    <div style="display:flex;gap:16px;margin-top:4px;">
+      <label style="font-size:11px;"><input type="radio" name="dir" checked> 仅拉取</label>
+      <label style="font-size:11px;"><input type="radio" name="dir"> 仅推送</label>
+      <label style="font-size:11px;"><input type="radio" name="dir"> 拉取+推送</label>
+    </div>
+
+    <p style="font-size:9px;color:#999;margin-top:10px;">定时同步在后台静默执行，首次同步前会先拉取远程数据。</p>
+  </div>
+</div>
+
+<hr style="margin:24px 0;">
+
+<h2>Trigger: How to Open the Dialog</h2>
+<div class="mockup" style="max-width:300px;">
+  <div class="mockup-header">Left Sidebar</div>
+  <div class="mockup-body" style="padding:8px;font-size:10px;">
+    <p style="font-weight:bold;margin:0 0 4px 0;">视图切换</p>
+    <button class="mock-button" style="width:100%;">每日视图</button>
+    <button class="mock-button" style="width:100%;">每周视图</button>
+    <hr>
+    <button class="mock-button" style="width:100%;">已完成项目</button>
+    <hr style="margin:8px 0;">
+    <button class="mock-button" style="width:100%;background:#5bc0de;color:white;">
+      🔄 同步设置
+    </button>
+    <p style="font-size:8px;color:#999;margin-top:2px;">点击打开同步对话框</p>
+  </div>
+</div>

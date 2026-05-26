@@ -1,0 +1,92 @@
+<h2>超时区域重构 — 独立列表 + 整体卡片</h2>
+<p class="subtitle">超时区域是完全独立的列表，与任务列表分开但内容可重叠</p>
+
+<div class="mockup">
+  <div class="mockup-header">任务列表面板 — 展开状态</div>
+  <div class="mockup-body" style="padding:12px;background:#fff;">
+    <!-- Overdue Section as one cohesive card -->
+    <div style="border:1px solid #f5c6cb; border-radius:6px; overflow:hidden; margin-bottom:12px;">
+      <!-- Card header -->
+      <div style="background:#fff3f3; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+        <span style="color:#d9534f; font-weight:bold; font-size:13px;">⏰ 已超时 (2)</span>
+        <span style="color:#888; font-size:11px;">▲ 隐藏</span>
+      </div>
+      <!-- Card body — overdue items are INSIDE the card -->
+      <div style="background:#fff8f8;">
+        <div style="padding:8px 12px; border-bottom:1px solid #ffe0e0; border-left:3px solid #d9534f; display:flex; align-items:center; justify-content:space-between;">
+          <span>☐ 完成需求文档</span>
+          <span style="background:#d9534f; color:#fff; padding:1px 6px; border-radius:3px; font-size:10px;">任务超时</span>
+        </div>
+        <div style="padding:8px 12px; border-left:3px solid #f0ad4e; display:flex; align-items:center; justify-content:space-between;">
+          <span>☐ 设计评审</span>
+          <span style="background:#f0ad4e; color:#fff; padding:1px 6px; border-radius:3px; font-size:10px;">责任人超时</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Normal Task List (separate list, includes overdue tasks too) -->
+    <div style="border:1px solid #eee; border-radius:6px; overflow:hidden;">
+      <div style="padding:8px 12px; border-bottom:1px solid #eee; display:flex; align-items:center;">
+        <span>☐ 完成需求文档</span>
+      </div>
+      <div style="padding:8px 12px; border-bottom:1px solid #eee; display:flex; align-items:center;">
+        <span>☐ 设计评审</span>
+      </div>
+      <div style="padding:8px 12px; display:flex; align-items:center;">
+        <span>☐ 正常任务 X</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mockup" style="margin-top:16px;">
+  <div class="mockup-header">任务列表面板 — 收起状态（只显示卡片头）</div>
+  <div class="mockup-body" style="padding:12px;background:#fff;">
+    <!-- Collapsed Overdue Card — header only -->
+    <div style="border:1px solid #f5c6cb; border-radius:6px; overflow:hidden; margin-bottom:12px;">
+      <div style="background:#fff3f3; padding:7px 12px; display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+        <span style="color:#d9534f; font-weight:bold; font-size:13px;">⏰ 已超时 (2)</span>
+        <span style="background:#d9534f; color:#fff; padding:2px 10px; border-radius:3px; font-size:11px;">▼ 显示</span>
+      </div>
+      <!-- No body when collapsed -->
+    </div>
+
+    <!-- Normal Task List -->
+    <div style="border:1px solid #eee; border-radius:6px; overflow:hidden;">
+      <div style="padding:8px 12px; border-bottom:1px solid #eee;">☐ 完成需求文档</div>
+      <div style="padding:8px 12px; border-bottom:1px solid #eee;">☐ 设计评审</div>
+      <div style="padding:8px 12px;">☐ 正常任务 X</div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:16px;">
+  <h3>关键变化 vs 当前实现</h3>
+  <table style="width:100%;border-collapse:collapse;">
+    <tr style="border-bottom:1px solid #ddd;">
+      <th style="text-align:left;padding:8px;">方面</th>
+      <th style="text-align:left;padding:8px;">旧设计</th>
+      <th style="text-align:left;padding:8px;">新设计</th>
+    </tr>
+    <tr style="border-bottom:1px solid #eee;">
+      <td style="padding:8px;">列表关系</td>
+      <td style="padding:8px;">同一 ListView，超时任务排序到顶部</td>
+      <td style="padding:8px;">超时区域独立 ListView/VBox，和任务列表分开</td>
+    </tr>
+    <tr style="border-bottom:1px solid #eee;">
+      <td style="padding:8px;">重叠</td>
+      <td style="padding:8px;">超时任务只在顶部出现一次</td>
+      <td style="padding:8px;">超时任务同时出现在超时卡片和任务列表中</td>
+    </tr>
+    <tr style="border-bottom:1px solid #eee;">
+      <td style="padding:8px;">视觉整体性</td>
+      <td style="padding:8px;">标题栏 HBox + 下面的 ListView 分离</td>
+      <td style="padding:8px;">标题+内容包在一个卡片块里（有边框包裹）</td>
+    </tr>
+    <tr>
+      <td style="padding:8px;">收起行为</td>
+      <td style="padding:8px;">整个 header 隐藏消失</td>
+      <td style="padding:8px;">保留卡片头（红底白字 ▼显示），只隐藏卡片内列表</td>
+    </tr>
+  </table>
+</div>

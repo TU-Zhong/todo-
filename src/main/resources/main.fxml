@@ -24,160 +24,180 @@
             fx:controller="com.todo.controller.MainController"
             prefWidth="900" prefHeight="600">
 
-    <!-- ===== 左侧导航栏 ===== -->
+    <!-- ===== Sidebar — Parchment ===== -->
     <left>
-        <VBox spacing="12" style="-fx-background-color: #f0f0f0; -fx-padding: 16;" prefWidth="160">
-            <Label text="视图切换" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+        <VBox spacing="12" style="-fx-background-color: #f5f5f7; -fx-padding: 17;" prefWidth="170">
+            <Label text="视图切换" style="-fx-font-weight: 600; -fx-font-size: 12px; -fx-text-fill: #7a7a7a; -fx-letter-spacing: -0.12px;"/>
+
             <Button text="每日视图" fx:id="dailyViewBtn" maxWidth="Infinity"
                     onAction="#switchToDailyView"
-                    style="-fx-background-color: #4a90d9; -fx-text-fill: white;"/>
+                    style="-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: 400; -fx-background-radius: 20; -fx-padding: 8 18;"/>
             <Button text="每周视图" fx:id="weeklyViewBtn" maxWidth="Infinity"
-                    onAction="#switchToWeeklyView"/>
+                    onAction="#switchToWeeklyView"
+                    style="-fx-background-color: transparent; -fx-text-fill: #0066cc; -fx-font-size: 14px; -fx-font-weight: 400; -fx-border-color: #0066cc; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 8 18;"/>
 
             <Separator/>
 
-            <Label text="选择日期" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+            <Label text="选择日期" style="-fx-font-weight: 600; -fx-font-size: 12px; -fx-text-fill: #7a7a7a; -fx-letter-spacing: -0.12px;"/>
             <DatePicker fx:id="datePicker" maxWidth="Infinity"
-                        onAction="#onDateChanged" editable="false"/>
+                        onAction="#onDateChanged" editable="false"
+                        style="-fx-background-radius: 8;"/>
 
             <Separator/>
 
             <Button text="已完成项目" fx:id="completedViewBtn" maxWidth="Infinity"
                     onAction="#toggleCompletedView"
-                    style="-fx-background-color: #5bc0de; -fx-text-fill: white;"/>
+                    style="-fx-background-color: #f5f5f7; -fx-text-fill: #1d1d1f; -fx-font-size: 14px; -fx-font-weight: 400; -fx-border-color: #e0e0e0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 18;"/>
 
-            <Button text="🗑 废弃任务" fx:id="abandonedViewBtn" maxWidth="Infinity"
+            <Button text="废弃任务" fx:id="abandonedViewBtn" maxWidth="Infinity"
                     onAction="#toggleAbandonedView"
-                    style="-fx-background-color: #999; -fx-text-fill: white;"/>
+                    style="-fx-background-color: #f5f5f7; -fx-text-fill: #7a7a7a; -fx-font-size: 14px; -fx-font-weight: 400; -fx-border-color: #e0e0e0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 18;"/>
 
             <Separator/>
 
-            <Label fx:id="viewInfoLabel" style="-fx-font-size: 12px; -fx-text-fill: #666;" wrapText="true"/>
+            <Label fx:id="viewInfoLabel" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;" wrapText="true"/>
 
             <Separator/>
 
             <Button text="同步设置" fx:id="syncSettingsBtn" maxWidth="Infinity"
                     onAction="#openSyncDialog"
-                    style="-fx-background-color: #5bc0de; -fx-text-fill: white;"/>
+                    style="-fx-background-color: #f5f5f7; -fx-text-fill: #1d1d1f; -fx-font-size: 14px; -fx-font-weight: 400; -fx-border-color: #e0e0e0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 18;"/>
 
-            <HBox spacing="4">
+            <HBox spacing="6">
                 <Button fx:id="syncCommitBtn" text="📦" onAction="#doLocalCommit"
-                        style="-fx-background-color: #5cb85c; -fx-text-fill: white; -fx-font-size: 14px;"
+                        style="-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-background-radius: 20; -fx-padding: 6 14;"
                         maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                 <Button fx:id="syncPushBtn" text="📤" onAction="#doQuickPush"
-                        style="-fx-background-color: #5bc0de; -fx-text-fill: white; -fx-font-size: 14px;"
+                        style="-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-background-radius: 20; -fx-padding: 6 14;"
                         maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                 <Button fx:id="syncPullBtn" text="📥" onAction="#doQuickPull"
-                        style="-fx-background-color: #f0ad4e; -fx-text-fill: white; -fx-font-size: 14px;"
+                        style="-fx-background-color: transparent; -fx-text-fill: #0066cc; -fx-font-size: 14px; -fx-border-color: #0066cc; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 6 14;"
                         maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
             </HBox>
         </VBox>
     </left>
 
-    <!-- ===== 中部：可拖拽分割的任务区 + 详情面板 ===== -->
+    <!-- ===== Center: Task list + Detail panel ===== -->
     <center>
         <SplitPane dividerPositions="0.62">
-            <!-- 任务列表区 -->
+            <!-- Task list area -->
             <StackPane>
-                <VBox spacing="8" style="-fx-padding: 16;" fx:id="taskListContainer">
-                    <Label text="任务列表" style="-fx-font-weight: bold; -fx-font-size: 16px;" fx:id="taskListLabel"/>
+                <VBox spacing="10" style="-fx-padding: 17;" fx:id="taskListContainer">
+                    <Label text="任务列表" style="-fx-font-weight: 600; -fx-font-size: 21px; -fx-text-fill: #1d1d1f;" fx:id="taskListLabel"/>
+
+                    <!-- Overdue card -->
                     <VBox fx:id="overdueCard"
-                          style="-fx-border-color: #f5c6cb; -fx-border-radius: 6; -fx-background-radius: 6;">
+                          style="-fx-border-color: #e0e0e0; -fx-border-radius: 11; -fx-background-radius: 11;">
                         <HBox fx:id="overdueHeader" spacing="8" alignment="CENTER_LEFT"
-                              style="-fx-background-color: #fff3f3; -fx-padding: 6 12; -fx-background-radius: 6 6 0 0;">
-                            <Label fx:id="overdueCountLabel" style="-fx-text-fill: #d9534f; -fx-font-size: 13px;"
+                              style="-fx-background-color: #fafafc; -fx-padding: 8 14; -fx-background-radius: 11 11 0 0;">
+                            <Label fx:id="overdueCountLabel" style="-fx-text-fill: #d9534f; -fx-font-size: 14px; -fx-font-weight: 600;"
                                    text="⏰ 已超时 (0)"/>
                             <Region HBox.hgrow="ALWAYS"/>
                             <Button fx:id="overdueToggleBtn" text="▲ 隐藏"
-                                    style="-fx-background-color: transparent; -fx-text-fill: #888; -fx-font-size: 12px; -fx-cursor: hand;"
+                                    style="-fx-background-color: transparent; -fx-text-fill: #7a7a7a; -fx-font-size: 12px;"
                                     onAction="#toggleOverdueSection"/>
                         </HBox>
                         <ListView fx:id="overdueListView" VBox.vgrow="NEVER"
-                                  style="-fx-background-color: #fff8f8; -fx-background-radius: 0 0 6 6;"
+                                  style="-fx-background-color: #ffffff; -fx-background-radius: 0 0 11 11;"
                                   prefHeight="120"/>
                     </VBox>
-                    <ListView fx:id="taskListView" VBox.vgrow="ALWAYS"/>
+
+                    <ListView fx:id="taskListView" VBox.vgrow="ALWAYS"
+                              style="-fx-background-color: transparent;"/>
+
                     <HBox spacing="8">
-                        <TextField fx:id="newTaskInput" promptText="输入新任务标题..." HBox.hgrow="ALWAYS"/>
+                        <TextField fx:id="newTaskInput" promptText="输入新任务标题..." HBox.hgrow="ALWAYS"
+                                   style="-fx-background-radius: 20; -fx-padding: 8 16; -fx-font-size: 14px; -fx-border-color: #e0e0e0; -fx-border-radius: 20;"/>
                         <Button text="新增" onAction="#addTask"
-                                style="-fx-background-color: #5cb85c; -fx-text-fill: white;"/>
+                                style="-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-background-radius: 20; -fx-padding: 8 22;"/>
                     </HBox>
                 </VBox>
 
-                <VBox spacing="8" style="-fx-padding: 16;" fx:id="completedListContainer" visible="false">
-                    <Label text="已完成项目" style="-fx-font-weight: bold; -fx-font-size: 16px;"/>
+                <!-- Completed view -->
+                <VBox spacing="10" style="-fx-padding: 17;" fx:id="completedListContainer" visible="false">
+                    <Label text="已完成项目" style="-fx-font-weight: 600; -fx-font-size: 21px; -fx-text-fill: #1d1d1f;"/>
                     <TableView fx:id="completedTableView" VBox.vgrow="ALWAYS">
                         <placeholder><Label text="暂无已完成项目"/></placeholder>
                     </TableView>
                     <HBox spacing="8">
                         <Button text="返回任务列表" onAction="#toggleCompletedView"
-                                style="-fx-background-color: #4a90d9; -fx-text-fill: white;"/>
+                                style="-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-background-radius: 20; -fx-padding: 8 22;"/>
                     </HBox>
                 </VBox>
 
-                <VBox spacing="8" style="-fx-padding: 16;" fx:id="abandonedListContainer" visible="false">
-                    <Label text="🗑 废弃任务" style="-fx-font-weight: bold; -fx-font-size: 16px;"/>
+                <!-- Abandoned view -->
+                <VBox spacing="10" style="-fx-padding: 17;" fx:id="abandonedListContainer" visible="false">
+                    <Label text="废弃任务" style="-fx-font-weight: 600; -fx-font-size: 21px; -fx-text-fill: #1d1d1f;"/>
                     <TableView fx:id="abandonedTableView" VBox.vgrow="ALWAYS">
                         <placeholder><Label text="暂无废弃任务"/></placeholder>
                     </TableView>
-                    <VBox fx:id="recoveryEditor" spacing="8" visible="false" managed="false"
-                          style="-fx-background-color: #fff3cd; -fx-padding: 12; -fx-border-color: #ffc107; -fx-border-radius: 4; -fx-background-radius: 4;">
-                        <Label fx:id="recoveryTaskLabel" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
+
+                    <!-- Recovery editor -->
+                    <VBox fx:id="recoveryEditor" spacing="10" visible="false" managed="false"
+                          style="-fx-background-color: #fff3cd; -fx-padding: 14; -fx-border-color: #ffc107; -fx-border-radius: 11; -fx-background-radius: 11;">
+                        <Label fx:id="recoveryTaskLabel" style="-fx-font-weight: 600; -fx-font-size: 14px; -fx-text-fill: #1d1d1f;"/>
                         <HBox spacing="8" alignment="CENTER_LEFT">
-                            <Label text="安排日期:" minWidth="60"/>
-                            <Label fx:id="recoveryScheduledLabel" style="-fx-font-weight: bold;"/>
+                            <Label text="安排日期" minWidth="70" style="-fx-font-size: 14px; -fx-text-fill: #7a7a7a;"/>
+                            <Label fx:id="recoveryScheduledLabel" style="-fx-font-weight: 600; -fx-font-size: 14px;"/>
                         </HBox>
                         <HBox spacing="8" alignment="CENTER_LEFT">
-                            <Label text="截止日期:" minWidth="60" style="-fx-text-fill: #d9534f; -fx-font-weight: bold;"/>
-                            <Label text="*" style="-fx-text-fill: #d9534f;"/>
-                            <DatePicker fx:id="recoveryDeadlineDate" prefWidth="130" editable="false"/>
+                            <Label text="截止日期 *" minWidth="70" style="-fx-font-size: 14px; -fx-text-fill: #d9534f; -fx-font-weight: 600;"/>
+                            <DatePicker fx:id="recoveryDeadlineDate" prefWidth="130" editable="false"
+                                        style="-fx-background-radius: 8;"/>
                             <ComboBox fx:id="recoveryDeadlineHour" prefWidth="55" promptText="时"/>
                             <Label text=":"/>
                             <ComboBox fx:id="recoveryDeadlineMinute" prefWidth="55" promptText="分"/>
                         </HBox>
-                        <HBox spacing="8">
+                        <HBox spacing="10">
                             <Button text="修改完毕" onAction="#confirmRecovery"
-                                    style="-fx-background-color: #5cb85c; -fx-text-fill: white;"/>
+                                    style="-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-background-radius: 20; -fx-padding: 8 22;"/>
                             <Button text="取消" onAction="#cancelRecovery"
-                                    style="-fx-background-color: #999; -fx-text-fill: white;"/>
+                                    style="-fx-background-color: transparent; -fx-text-fill: #7a7a7a; -fx-font-size: 14px; -fx-border-color: #e0e0e0; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 8 22;"/>
                         </HBox>
                     </VBox>
+
                     <HBox spacing="8">
                         <Button text="返回任务列表" onAction="#toggleAbandonedView"
-                                style="-fx-background-color: #4a90d9; -fx-text-fill: white;"/>
+                                style="-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-background-radius: 20; -fx-padding: 8 22;"/>
                     </HBox>
                 </VBox>
             </StackPane>
 
-            <!-- 详情面板 -->
-            <VBox spacing="12" style="-fx-background-color: #f8f8f8; -fx-padding: 16;"
+            <!-- Detail panel — pearl surface -->
+            <VBox spacing="12" style="-fx-background-color: #fafafc; -fx-padding: 17;"
                   fx:id="detailPanel" minWidth="240" prefWidth="300">
-                <Label text="任务详情" style="-fx-font-weight: bold; -fx-font-size: 16px;"/>
+                <Label text="任务详情" style="-fx-font-weight: 600; -fx-font-size: 17px; -fx-text-fill: #1d1d1f;"/>
 
                 <TabPane fx:id="detailTabPane" VBox.vgrow="ALWAYS">
                     <Tab text="基本信息" closable="false">
                         <VBox spacing="8" style="-fx-padding: 8 0 0 0;">
-                            <Label text="标题"/>
-                            <TextField fx:id="detailTitle" promptText="任务标题"/>
+                            <Label text="标题" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
+                            <TextField fx:id="detailTitle" promptText="任务标题"
+                                       style="-fx-background-radius: 8; -fx-padding: 8 12; -fx-font-size: 14px;"/>
 
-                            <Label text="安排日期"/>
-                            <DatePicker fx:id="detailScheduledTime" maxWidth="Infinity" editable="false"/>
+                            <Label text="安排日期" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
+                            <DatePicker fx:id="detailScheduledTime" maxWidth="Infinity" editable="false"
+                                        style="-fx-background-radius: 8;"/>
 
-                            <Label text="截止日期（可选）"/>
-                            <DatePicker fx:id="detailDeadline" maxWidth="Infinity" editable="false"/>
+                            <Label text="截止日期（可选）" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
+                            <DatePicker fx:id="detailDeadline" maxWidth="Infinity" editable="false"
+                                        style="-fx-background-radius: 8;"/>
 
-                            <Label text="任务等级"/>
-                            <ComboBox fx:id="priorityCombo" maxWidth="Infinity" promptText="无"/>
+                            <Label text="任务等级" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
+                            <ComboBox fx:id="priorityCombo" maxWidth="Infinity" promptText="无"
+                                      style="-fx-background-radius: 8;"/>
 
-                            <Label text="提醒时间（可选）"/>
+                            <Label text="提醒时间（可选）" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
                             <HBox spacing="8">
-                                <DatePicker fx:id="reminderDatePicker" HBox.hgrow="ALWAYS" maxWidth="Infinity" editable="false"/>
+                                <DatePicker fx:id="reminderDatePicker" HBox.hgrow="ALWAYS" maxWidth="Infinity" editable="false"
+                                            style="-fx-background-radius: 8;"/>
                                 <ComboBox fx:id="reminderHourCombo" prefWidth="70" promptText="时"/>
                                 <ComboBox fx:id="reminderMinuteCombo" prefWidth="70" promptText="分"/>
                             </HBox>
 
-                            <Label text="备注"/>
-                            <TextArea fx:id="detailNotes" promptText="任务备注..." VBox.vgrow="ALWAYS" wrapText="true"/>
+                            <Label text="备注" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
+                            <TextArea fx:id="detailNotes" promptText="任务备注..." VBox.vgrow="ALWAYS" wrapText="true"
+                                      style="-fx-background-radius: 8; -fx-font-size: 14px;"/>
                         </VBox>
                     </Tab>
 
@@ -189,20 +209,23 @@
 
                             <VBox spacing="4">
                                 <HBox spacing="4">
-                                    <Label text="姓名:" minWidth="40"/>
-                                    <TextField fx:id="assigneeNameField" HBox.hgrow="ALWAYS"/>
+                                    <Label text="姓名" minWidth="40" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
+                                    <TextField fx:id="assigneeNameField" HBox.hgrow="ALWAYS"
+                                               style="-fx-background-radius: 8; -fx-padding: 6 10; -fx-font-size: 14px;"/>
                                 </HBox>
                                 <HBox spacing="4">
-                                    <Label text="事项:" minWidth="40"/>
-                                    <TextField fx:id="assigneeRespField" HBox.hgrow="ALWAYS"/>
+                                    <Label text="事项" minWidth="40" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
+                                    <TextField fx:id="assigneeRespField" HBox.hgrow="ALWAYS"
+                                               style="-fx-background-radius: 8; -fx-padding: 6 10; -fx-font-size: 14px;"/>
                                 </HBox>
                                 <HBox spacing="4">
-                                    <Label text="截止:" minWidth="40"/>
-                                    <DatePicker fx:id="assigneeDeadlineDatePicker" prefWidth="110" editable="false"/>
+                                    <Label text="截止" minWidth="40" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
+                                    <DatePicker fx:id="assigneeDeadlineDatePicker" prefWidth="110" editable="false"
+                                                style="-fx-background-radius: 8;"/>
                                     <ComboBox fx:id="assigneeDeadlineHourCombo" prefWidth="55" promptText="时"/>
                                     <ComboBox fx:id="assigneeDeadlineMinuteCombo" prefWidth="55" promptText="分"/>
                                     <Button text="+" onAction="#addAssignee"
-                                            style="-fx-background-color: #5cb85c; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                                            style="-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-weight: 600; -fx-font-size: 14px; -fx-background-radius: 20; -fx-padding: 4 12;"/>
                                 </HBox>
                             </VBox>
                         </VBox>
@@ -210,19 +233,20 @@
 
                     <Tab text="废弃" closable="false">
                         <VBox spacing="8" style="-fx-padding: 8 0 0 0;">
-                            <Label text="废弃原因" style="-fx-font-weight: bold;"/>
+                            <Label text="废弃原因" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
                             <TextArea fx:id="abandonReasonField" promptText="请填写废弃原因..."
-                                      VBox.vgrow="ALWAYS" wrapText="true" prefHeight="100"/>
+                                      VBox.vgrow="ALWAYS" wrapText="true" prefHeight="100"
+                                      style="-fx-background-radius: 8; -fx-font-size: 14px;"/>
                             <Button text="确认废弃" maxWidth="Infinity" onAction="#doAbandon"
-                                    style="-fx-background-color: #d9534f; -fx-text-fill: white;"/>
+                                    style="-fx-background-color: transparent; -fx-text-fill: #d9534f; -fx-font-size: 14px; -fx-font-weight: 400; -fx-border-color: #d9534f; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 8 22;"/>
                         </VBox>
                     </Tab>
                 </TabPane>
 
                 <Button text="保存修改" maxWidth="Infinity" onAction="#saveTaskDetail"
-                        style="-fx-background-color: #5cb85c; -fx-text-fill: white;"/>
+                        style="-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-background-radius: 20; -fx-padding: 10 24;"/>
                 <Button text="删除任务" maxWidth="Infinity" onAction="#deleteTask"
-                        style="-fx-background-color: #d9534f; -fx-text-fill: white;"/>
+                        style="-fx-background-color: transparent; -fx-text-fill: #d9534f; -fx-font-size: 14px; -fx-font-weight: 400; -fx-border-color: #d9534f; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 10 24;"/>
             </VBox>
         </SplitPane>
     </center>

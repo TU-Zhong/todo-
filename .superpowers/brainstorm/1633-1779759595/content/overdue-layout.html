@@ -1,0 +1,113 @@
+<h2>已超时区域 - 布局设计</h2>
+<p class="subtitle">任务列表下方增加可折叠的"已超时"区域，可选择开启/关闭</p>
+
+<div class="options">
+  <div class="option" data-choice="layout-a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>嵌入式折叠面板</h3>
+      <p>在任务列表和新增输入框之间嵌入可折叠区域，点击标题栏展开/收起</p>
+      <div class="mockup">
+        <div class="mockup-header">任务列表区布局</div>
+        <div class="mockup-body">
+          <div style="border:1px solid #ddd;border-radius:4px;overflow:hidden;">
+            <div style="background:#f5f5f5;padding:8px 12px;font-size:13px;font-weight:bold;">📋 任务列表</div>
+            <div style="padding:8px;">
+              <div style="padding:6px 8px;border-left:3px solid #d9534f;">☐ 完成需求文档 <span style="font-size:10px;background:#d9534f;color:#fff;padding:1px 5px;border-radius:2px;margin-left:4px;">任务超时</span></div>
+              <div style="padding:6px 8px;border-left:3px solid #f0ad4e;">☐ 设计评审 <span style="font-size:10px;background:#f0ad4e;color:#fff;padding:1px 5px;border-radius:2px;margin-left:4px;">责任人超时</span></div>
+              <div style="padding:6px 8px;">☐ 正常任务</div>
+            </div>
+            <!-- 超时区域 -->
+            <div style="border-top:2px solid #d9534f;">
+              <div style="background:#fff3f3;padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;">
+                <span>⏰ 已超时任务 <span style="background:#d9534f;color:#fff;padding:1px 6px;border-radius:10px;font-size:10px;">2</span></span>
+                <span style="font-size:11px;color:#888;">▲ 收起</span>
+              </div>
+              <div style="padding:8px;background:#fff8f8;">
+                <div style="padding:6px 8px;border-left:3px solid #d9534f;">☐ 完成需求文档 <span style="font-size:10px;background:#d9534f;color:#fff;padding:1px 5px;border-radius:2px;margin-left:4px;">任务超时</span></div>
+                <div style="padding:6px 8px;border-left:3px solid #f0ad4e;">☐ 设计评审 <span style="font-size:10px;background:#f0ad4e;color:#fff;padding:1px 5px;border-radius:2px;margin-left:4px;">责任人超时</span></div>
+              </div>
+            </div>
+            <div style="padding:8px;border-top:1px solid #eee;">
+              <input class="mock-input" placeholder="输入新任务标题..." style="width:70%;display:inline-block;">
+              <button class="mock-button" style="display:inline-block;">新增</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="layout-b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>侧边切换面板</h3>
+      <p>用左侧导航栏的开关按钮控制，开启后在任务列表底部显示固定的超时列表</p>
+      <div class="mockup">
+        <div class="mockup-header">左侧导航栏</div>
+        <div class="mockup-body">
+          <div style="display:flex;gap:12px;">
+            <div style="width:160px;background:#f0f0f0;padding:12px;">
+              <div style="font-weight:bold;font-size:13px;">视图切换</div>
+              <button class="mock-button" style="width:100%;margin:4px 0;">每日视图</button>
+              <button class="mock-button" style="width:100%;margin:4px 0;">每周视图</button>
+              <div style="border-top:1px solid #ccc;margin-top:8px;padding-top:8px;"></div>
+              <div style="font-size:11px;color:#666;margin:4px 0;">超时显示</div>
+              <div style="display:flex;align-items:center;gap:6px;margin:4px 0;padding:6px;background:#d9534f;color:#fff;border-radius:4px;cursor:pointer;">
+                <span>⏰</span> <span style="font-size:12px;">超时任务 (2)</span>
+                <span style="margin-left:auto;font-size:10px;">ON</span>
+              </div>
+            </div>
+            <div style="flex:1;border:1px solid #ddd;border-radius:4px;">
+              <div style="background:#f5f5f5;padding:8px 12px;font-size:13px;">📋 任务列表</div>
+              <div style="padding:8px;">
+                <div style="padding:6px 8px;border-left:3px solid #d9534f;">☐ 完成需求文档</div>
+                <div style="padding:6px 8px;border-left:3px solid #f0ad4e;">☐ 设计评审</div>
+                <div style="padding:6px 8px;">☐ 正常任务</div>
+              </div>
+              <div style="border-top:1px solid #d9534f;background:#fff8f8;">
+                <div style="padding:6px 8px;font-size:11px;color:#d9534f;font-weight:bold;">⏰ 已超时</div>
+                <div style="padding:6px 8px;border-left:3px solid #d9534f;">☐ 完成需求文档</div>
+                <div style="padding:6px 8px;border-left:3px solid #f0ad4e;">☐ 设计评审</div>
+              </div>
+              <div style="padding:8px;">
+                <input class="mock-input" placeholder="输入新任务标题..." style="width:70%;display:inline-block;">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="layout-c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>任务列表内滚动区域</h3>
+      <p>超时任务和正常任务在同一个 ListView 中，但超时任务始终置顶并用分隔线隔开</p>
+      <div class="mockup">
+        <div class="mockup-header">任务列表区布局（单一列表）</div>
+        <div class="mockup-body">
+          <div style="border:1px solid #ddd;border-radius:4px;">
+            <div style="background:#fff3f3;padding:6px 12px;font-size:11px;color:#d9534f;border-bottom:1px solid #fdd;">
+              ⏰ 已超时 (2) —
+              <span style="cursor:pointer;text-decoration:underline;">隐藏</span>
+            </div>
+            <div style="padding:8px;">
+              <div style="padding:6px 8px;border-left:3px solid #d9534f;background:#fff8f8;">☐ 完成需求文档 <span style="font-size:10px;background:#d9534f;color:#fff;padding:1px 5px;border-radius:2px;">任务超时</span></div>
+              <div style="padding:6px 8px;border-left:3px solid #f0ad4e;background:#fff8f8;">☐ 设计评审 <span style="font-size:10px;background:#f0ad4e;color:#fff;padding:1px 5px;border-radius:2px;">责任人超时</span></div>
+            </div>
+            <div style="border-top:1px solid #eee;padding:2px 0;"></div>
+            <div style="padding:8px;">
+              <div style="padding:6px 8px;">☐ 正常任务 A</div>
+              <div style="padding:6px 8px;">☐ 正常任务 B</div>
+            </div>
+            <div style="padding:8px;border-top:1px solid #eee;">
+              <input class="mock-input" placeholder="输入新任务标题..." style="width:100%;">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

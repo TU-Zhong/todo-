@@ -1,0 +1,62 @@
+<h2>Task Priority — Visual Style Options</h2>
+<p class="subtitle">The detail panel gets a ComboBox for priority. How should it look?</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Color Badge + Text</h3>
+      <p>ComboBox displays colored badges:</p>
+      <p>
+        <span style="display:inline-block;background:#d9534f;color:white;padding:2px 10px;border-radius:12px;font-size:12px;margin:2px;">🔴 高</span>
+        <span style="display:inline-block;background:#f0ad4e;color:white;padding:2px 10px;border-radius:12px;font-size:12px;margin:2px;">🟡 中</span>
+        <span style="display:inline-block;background:#5bc0de;color:white;padding:2px 10px;border-radius:12px;font-size:12px;margin:2px;">🔵 低</span>
+      </p>
+      <p style="font-size:12px;color:#999;">Most visually distinctive. Priority immediately visible in list too.</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Plain Text Labels</h3>
+      <p>Simple ComboBox with text: "高优先级" / "中优先级" / "低优先级"</p>
+      <p style="font-size:12px;color:#999;">Clean, minimal. No extra visual noise in the task list.</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Icon-only (Color Dots)</h3>
+      <p>ComboBox shows: 🔴 / 🟡 / 🔵 (no text)</p>
+      <p style="font-size:12px;color:#999;">Compact. Relies on tooltip for text labels.</p>
+    </div>
+  </div>
+</div>
+
+<hr style="margin:24px 0;">
+
+<h2>Where to Show Priority in Task List?</h2>
+<p class="subtitle">Should the priority show in the center ListView too?</p>
+
+<div class="options">
+  <div class="option" data-choice="d" onclick="toggleSelect(this)">
+    <div class="letter">D</div>
+    <div class="content">
+      <h3>Left Color Bar + Text</h3>
+      <p style="border-left:4px solid #d9534f;padding-left:8px;">☐ Buy groceries</p>
+      <p style="border-left:4px solid #f0ad4e;padding-left:8px;">☐ Team meeting</p>
+      <p style="font-size:12px;color:#999;">Each task has a colored left border indicating priority.</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="e" onclick="toggleSelect(this)">
+    <div class="letter">E</div>
+    <div class="content">
+      <h3>Badge before title</h3>
+      <p>☐ <span style="background:#d9534f;color:white;padding:1px 6px;border-radius:3px;font-size:10px;">高</span> Buy groceries</p>
+      <p style="font-size:12px;color:#999;">Small colored badge inline before each task title.</p>
+    </div>
+  </div>
+</div>

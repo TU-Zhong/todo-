@@ -1,0 +1,99 @@
+<h2>完整设计总结</h2>
+<p class="subtitle">已超时功能 — 标签 + 列表内分隔方案</p>
+
+<div class="section">
+  <h3>1. 超时判定规则</h3>
+  <table style="width:100%;border-collapse:collapse;">
+    <tr style="border-bottom:1px solid #ddd;">
+      <th style="text-align:left;padding:8px;">类型</th>
+      <th style="text-align:left;padding:8px;">判定条件</th>
+      <th style="text-align:left;padding:8px;">标签颜色</th>
+    </tr>
+    <tr style="border-bottom:1px solid #eee;">
+      <td style="padding:8px;"><span style="background:#d9534f;color:#fff;padding:2px 8px;border-radius:3px;font-size:11px;">任务超时</span></td>
+      <td style="padding:8px;">task.deadline < 今天 AND !task.isCompleted</td>
+      <td style="padding:8px;">红色 #d9534f</td>
+    </tr>
+    <tr>
+      <td style="padding:8px;"><span style="background:#f0ad4e;color:#fff;padding:2px 8px;border-radius:3px;font-size:11px;">责任人超时</span></td>
+      <td style="padding:8px;">任一 assignee.deadline < 现在 AND !assignee.isCompleted</td>
+      <td style="padding:8px;">橙色 #f0ad4e</td>
+    </tr>
+  </table>
+  <p style="margin-top:8px;font-size:13px;color:#888;">一个任务可以同时有两种超时标签。</p>
+</div>
+
+<div class="section">
+  <h3>2. 标签点击行为</h3>
+  <table style="width:100%;border-collapse:collapse;">
+    <tr style="border-bottom:1px solid #ddd;">
+      <th style="text-align:left;padding:8px;">点击标签</th>
+      <th style="text-align:left;padding:8px;">跳转目标</th>
+    </tr>
+    <tr style="border-bottom:1px solid #eee;">
+      <td style="padding:8px;"><span style="background:#d9534f;color:#fff;padding:2px 8px;border-radius:3px;font-size:11px;">任务超时</span></td>
+      <td style="padding:8px;">选中该任务 → 详情面板切到「基本信息」Tab</td>
+    </tr>
+    <tr>
+      <td style="padding:8px;"><span style="background:#f0ad4e;color:#fff;padding:2px 8px;border-radius:3px;font-size:11px;">责任人超时</span></td>
+      <td style="padding:8px;">选中该任务 → 详情面板切到「责任人」Tab</td>
+    </tr>
+  </table>
+</div>
+
+<div class="section">
+  <h3>3. 超时区域布局</h3>
+  <div class="mockup">
+    <div class="mockup-header">任务列表面板 — 最终效果</div>
+    <div class="mockup-body">
+      <div style="border:1px solid #ddd;border-radius:4px;">
+        <!-- Toggle bar -->
+        <div style="background:#fff3f3;padding:6px 12px;font-size:12px;color:#d9534f;border-bottom:1px solid #fdd;display:flex;justify-content:space-between;align-items:center;">
+          <span>⏰ 已超时 (2)</span>
+          <span style="cursor:pointer;font-size:11px;color:#888;">▲ 隐藏</span>
+        </div>
+        <!-- Overdue items -->
+        <div style="padding:8px;">
+          <div style="padding:6px 8px;border-left:3px solid #d9534f;display:flex;align-items:center;justify-content:space-between;">
+            <span>☐ 完成需求文档</span>
+            <span style="background:#d9534f;color:#fff;padding:2px 8px;border-radius:3px;font-size:10px;cursor:pointer;">任务超时</span>
+          </div>
+          <div style="padding:6px 8px;border-left:3px solid #f0ad4e;display:flex;align-items:center;justify-content:space-between;">
+            <span>☐ 设计评审</span>
+            <span style="background:#f0ad4e;color:#fff;padding:2px 8px;border-radius:3px;font-size:10px;cursor:pointer;">责任人超时</span>
+          </div>
+        </div>
+        <!-- Divider -->
+        <div style="border-top:1px solid #ddd;margin:0 8px;"></div>
+        <!-- Normal items -->
+        <div style="padding:8px;">
+          <div style="padding:6px 8px;">☐ 正常任务 A</div>
+          <div style="padding:6px 8px;">☐ 正常任务 B</div>
+        </div>
+        <!-- Input -->
+        <div style="padding:8px;border-top:1px solid #eee;">
+          <input class="mock-input" placeholder="输入新任务标题..." style="width:75%;display:inline-block;">
+          <button class="mock-button" style="display:inline-block;">新增</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>4. 改动文件</h3>
+  <table style="width:100%;border-collapse:collapse;">
+    <tr style="border-bottom:1px solid #ddd;">
+      <th style="text-align:left;padding:8px;">文件</th>
+      <th style="text-align:left;padding:8px;">改动</th>
+    </tr>
+    <tr style="border-bottom:1px solid #eee;">
+      <td style="padding:8px;"><code>MainController.java</code></td>
+      <td style="padding:8px;">TaskCell 增加超时标签 + 左侧色条；新增超时区域列表 + 显示/隐藏切换逻辑；标签点击跳转详情 Tab</td>
+    </tr>
+    <tr>
+      <td style="padding:8px;"><code>main.fxml</code></td>
+      <td style="padding:8px;">任务列表区结构调整：新增超时区域容器</td>
+    </tr>
+  </table>
+</div>

@@ -1,0 +1,138 @@
+<h2>Detail Panel — Tab Layout Options</h2>
+<p class="subtitle">Reorganize the detail panel using JavaFX TabPane</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Two Tabs: Info + Assignees</h3>
+      <div class="mockup" style="max-width:280px;">
+        <div class="mockup-header">Detail Panel</div>
+        <div class="mockup-body" style="padding:0;font-size:12px;">
+          <div style="display:flex;border-bottom:2px solid #4a90d9;">
+            <div style="padding:8px 12px;background:#4a90d9;color:white;font-weight:bold;">📋 基本信息</div>
+            <div style="padding:8px 12px;color:#666;">👥 责任人</div>
+          </div>
+          <div style="padding:10px;">
+            <div class="label">标题</div>
+            <input class="mock-input" style="width:100%;box-sizing:border-box;" value="Buy groceries">
+            <div class="label" style="margin-top:6px;">安排日期</div>
+            <input class="mock-input" style="width:100%;box-sizing:border-box;" value="2026-05-25">
+            <div class="label" style="margin-top:6px;">截止日期</div>
+            <input class="mock-input" style="width:100%;box-sizing:border-box;" placeholder="可选">
+            <div class="label" style="margin-top:6px;">任务等级</div>
+            <div style="display:flex;gap:4px;">
+              <span style="background:#d9534f;color:white;padding:2px 8px;border-radius:10px;font-size:11px;">高</span>
+              <span style="background:#f0ad4e;color:white;padding:2px 8px;border-radius:10px;font-size:11px;">中</span>
+              <span style="background:#5bc0de;color:white;padding:2px 8px;border-radius:10px;font-size:11px;">低</span>
+            </div>
+            <div class="label" style="margin-top:6px;">提醒时间</div>
+            <div style="display:flex;gap:3px;">
+              <input class="mock-input" placeholder="Date" style="flex:1;">
+              <input class="mock-input" placeholder="时" style="width:45px;">
+              <input class="mock-input" placeholder="分" style="width:45px;">
+            </div>
+            <div class="label" style="margin-top:6px;">备注</div>
+            <textarea class="mock-input" style="width:100%;height:60px;box-sizing:border-box;">Milk, eggs, bread</textarea>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:#999;margin-top:6px;">All core fields in one tab. Assignees in a separate tab. Simplest tab split.</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Three Tabs: Info + Reminder + Assignees</h3>
+      <div class="mockup" style="max-width:280px;">
+        <div class="mockup-header">Detail Panel</div>
+        <div class="mockup-body" style="padding:0;font-size:12px;">
+          <div style="display:flex;border-bottom:2px solid #4a90d9;">
+            <div style="padding:6px 10px;background:#4a90d9;color:white;font-weight:bold;font-size:11px;">📋 信息</div>
+            <div style="padding:6px 10px;color:#666;font-size:11px;">⏰ 提醒</div>
+            <div style="padding:6px 10px;color:#666;font-size:11px;">👥 责任人</div>
+          </div>
+          <div style="padding:10px;">
+            <div class="label">标题</div>
+            <input class="mock-input" style="width:100%;box-sizing:border-box;" value="Buy groceries">
+            <div class="label" style="margin-top:6px;">安排日期</div>
+            <input class="mock-input" style="width:100%;box-sizing:border-box;" value="2026-05-25">
+            <div class="label" style="margin-top:6px;">截止日期</div>
+            <input class="mock-input" style="width:100%;box-sizing:border-box;" placeholder="可选">
+            <div class="label" style="margin-top:6px;">备注</div>
+            <textarea class="mock-input" style="width:100%;height:50px;box-sizing:border-box;">Milk, eggs...</textarea>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:#999;margin-top:6px;">Separates reminder (priority + time) from basic info. Three cleaner but smaller tabs.</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Accordion (折叠面板)</h3>
+      <div class="mockup" style="max-width:280px;">
+        <div class="mockup-header">Detail Panel</div>
+        <div class="mockup-body" style="padding:10px;font-size:12px;">
+          <div style="background:#4a90d9;color:white;padding:6px 8px;border-radius:3px;">▼ 基本信息</div>
+          <div style="padding:8px;border:1px solid #ddd;border-top:none;">
+            <div class="label">标题</div>
+            <input class="mock-input" style="width:100%;box-sizing:border-box;" value="Buy groceries">
+            <div class="label" style="margin-top:4px;">安排日期</div>
+            <input class="mock-input" style="width:100%;box-sizing:border-box;" value="2026-05-25">
+            <div class="label" style="margin-top:4px;">截止日期</div>
+            <input class="mock-input" style="width:100%;box-sizing:border-box;" placeholder="可选">
+            <div class="label" style="margin-top:4px;">备注</div>
+            <textarea class="mock-input" style="width:100%;height:40px;box-sizing:border-box;">Milk, eggs...</textarea>
+          </div>
+          <div style="background:#e8e8e8;color:#333;padding:6px 8px;border-radius:3px;margin-top:6px;">▶ 提醒与等级</div>
+          <div style="background:#e8e8e8;color:#333;padding:6px 8px;border-radius:3px;margin-top:6px;">▶ 责任人 (2)</div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:#999;margin-top:6px;">All sections visible at a glance, expand/collapse as needed. No tabs to switch.</p>
+    </div>
+  </div>
+</div>
+
+<hr style="margin:24px 0;">
+
+<h2>Assignees Tab — Layout Detail</h2>
+<p class="subtitle">Regardless of tab structure, the assignee tab looks like this:</p>
+
+<div class="mockup" style="max-width:320px;">
+  <div class="mockup-header">👥 责任人 Tab</div>
+  <div class="mockup-body" style="padding:12px;font-size:12px;">
+    <table style="width:100%;border-collapse:collapse;">
+      <tr style="background:#4a90d9;color:white;">
+        <th style="padding:6px;text-align:left;">姓名</th>
+        <th style="padding:6px;text-align:left;">负责事项</th>
+        <th style="padding:6px;text-align:left;">截止</th>
+        <th style="padding:6px;text-align:center;">✓</th>
+        <th style="padding:6px;"></th>
+      </tr>
+      <tr style="border-bottom:1px solid #eee;">
+        <td style="padding:6px;">张三</td>
+        <td style="padding:6px;">前端开发</td>
+        <td style="padding:6px;">05-28</td>
+        <td style="padding:6px;text-align:center;">☐</td>
+        <td style="padding:6px;text-align:center;"><span style="color:#d9534f;cursor:pointer;">✕</span></td>
+      </tr>
+      <tr style="border-bottom:1px solid #eee;">
+        <td style="padding:6px;">李四</td>
+        <td style="padding:6px;">代码审查</td>
+        <td style="padding:6px;">05-26</td>
+        <td style="padding:6px;text-align:center;">☑</td>
+        <td style="padding:6px;text-align:center;"><span style="color:#d9534f;cursor:pointer;">✕</span></td>
+      </tr>
+    </table>
+    <div style="display:flex;gap:6px;margin-top:8px;">
+      <input class="mock-input" placeholder="姓名" style="flex:1;font-size:11px;">
+      <input class="mock-input" placeholder="事项" style="flex:1;font-size:11px;">
+      <input class="mock-input" placeholder="截止" style="width:70px;font-size:11px;">
+      <button class="mock-button" style="background:#5cb85c;color:white;font-size:11px;padding:4px 8px;">+</button>
+    </div>
+    <p style="font-size:10px;color:#999;margin-top:6px;">分配时间自动记录，无需手动输入。截止日期可选。</p>
+  </div>
+</div>

@@ -1,0 +1,91 @@
+<h2>Current UI vs Proposed New UI</h2>
+<p class="subtitle">Three-column layout stays, detail panel gets upgraded</p>
+
+<div class="split">
+  <div class="mockup">
+    <div class="mockup-header">Current Detail Panel</div>
+    <div class="mockup-body" style="padding:12px; font-size:13px;">
+      <p style="font-weight:bold; margin:0 0 10px 0;">任务详情</p>
+      <div class="label">标题</div>
+      <input class="mock-input" value="Buy groceries" style="width:100%;box-sizing:border-box;">
+      <div class="label" style="margin-top:8px;">安排日期</div>
+      <input class="mock-input" value="2026-05-25" style="width:100%;box-sizing:border-box;">
+      <div class="label" style="margin-top:8px;">截止日期（可选）</div>
+      <input class="mock-input" placeholder="yyyy-mm-dd" style="width:100%;box-sizing:border-box;">
+      <div class="label" style="margin-top:8px;">提醒时间（可选）</div>
+      <div style="display:flex;gap:4px;">
+        <input class="mock-input" placeholder="Date" style="flex:1;">
+        <input class="mock-input" placeholder="时" style="width:50px;">
+        <input class="mock-input" placeholder="分" style="width:50px;">
+      </div>
+      <div class="label" style="margin-top:8px;">备注</div>
+      <textarea class="mock-input" style="width:100%;height:80px;box-sizing:border-box;">Milk, eggs, bread</textarea>
+      <button class="mock-button" style="width:100%;margin-top:8px;background:#5cb85c;">保存修改</button>
+      <button class="mock-button" style="width:100%;background:#d9534f;">删除任务</button>
+    </div>
+  </div>
+
+  <div class="mockup">
+    <div class="mockup-header">Proposed New Detail Panel</div>
+    <div class="mockup-body" style="padding:12px; font-size:13px;">
+      <p style="font-weight:bold; margin:0 0 10px 0;">任务详情</p>
+      <div class="label">标题</div>
+      <input class="mock-input" value="Buy groceries" style="width:100%;box-sizing:border-box;">
+      <div class="label" style="margin-top:8px;">安排日期</div>
+      <input class="mock-input" value="2026-05-25" style="width:100%;box-sizing:border-box;">
+      <div class="label" style="margin-top:8px;">截止日期（可选）</div>
+      <input class="mock-input" placeholder="yyyy-mm-dd" style="width:100%;box-sizing:border-box;">
+      <div class="label" style="margin-top:8px;">提醒时间（可选）</div>
+      <div style="display:flex;gap:4px;">
+        <input class="mock-input" placeholder="Date" style="flex:1;">
+        <input class="mock-input" placeholder="时" style="width:50px;">
+        <input class="mock-input" placeholder="分" style="width:50px;">
+      </div>
+      <div class="label" style="margin-top:8px;color:#d9534f;">🆕 任务等级</div>
+      <div style="display:flex;gap:4px;">
+        <span style="background:#e8e8e8;padding:4px 8px;border-radius:3px;font-size:12px;">高 ▼</span>
+      </div>
+      <div class="label" style="margin-top:8px;color:#d9534f;">🆕 责任人</div>
+      <table style="width:100%;border-collapse:collapse;font-size:11px;">
+        <tr style="background:#e0e0e0;">
+          <th style="padding:4px;border:1px solid #ccc;text-align:left;">姓名</th>
+          <th style="padding:4px;border:1px solid #ccc;text-align:left;">负责事项</th>
+          <th style="padding:4px;border:1px solid #ccc;text-align:left;">时间</th>
+          <th style="padding:4px;border:1px solid #ccc;">✓</th>
+        </tr>
+        <tr>
+          <td style="padding:4px;border:1px solid #ccc;">张三</td>
+          <td style="padding:4px;border:1px solid #ccc;">采购</td>
+          <td style="padding:4px;border:1px solid #ccc;">05-25</td>
+          <td style="padding:4px;border:1px solid #ccc;text-align:center;">☐</td>
+        </tr>
+        <tr>
+          <td style="padding:4px;border:1px solid #ccc;">李四</td>
+          <td style="padding:4px;border:1px solid #ccc;">核对</td>
+          <td style="padding:4px;border:1px solid #ccc;">05-26</td>
+          <td style="padding:4px;border:1px solid #ccc;text-align:center;">☑</td>
+        </tr>
+      </table>
+      <button class="mock-button" style="width:100%;margin-top:4px;font-size:11px;">+ 新增责任人</button>
+      <button class="mock-button" style="width:100%;margin-top:8px;background:#5cb85c;">保存修改</button>
+      <button class="mock-button" style="width:100%;background:#d9534f;">删除任务</button>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:20px;">
+  <h3>🆕 Left Sidebar — New "Completed" Button</h3>
+  <div class="mockup" style="max-width: 200px;">
+    <div class="mockup-header">Proposed Sidebar</div>
+    <div class="mockup-body" style="padding:12px;font-size:13px;">
+      <p style="font-weight:bold;font-size:13px;margin:0 0 8px 0;">视图切换</p>
+      <button class="mock-button" style="width:100%;background:#4a90d9;color:white;">每日视图</button>
+      <button class="mock-button" style="width:100%;">每周视图</button>
+      <hr style="margin:10px 0;">
+      <p style="font-weight:bold;font-size:13px;margin:0 0 8px 0;">选择日期</p>
+      <input class="mock-input" value="2026-05-25" style="width:100%;box-sizing:border-box;">
+      <hr style="margin:10px 0;">
+      <button class="mock-button" style="width:100%;background:#5bc0de;color:white;">✅ 已完成项目</button>
+    </div>
+  </div>
+</div>

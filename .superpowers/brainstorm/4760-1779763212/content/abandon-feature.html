@@ -1,0 +1,129 @@
+<h2>任务废弃功能设计</h2>
+<p class="subtitle">废弃任务独立视图 + 废弃原因标签页 + 可恢复（强制重置时间）</p>
+
+<div class="section">
+  <h3>1. 左侧导航栏 — 废弃入口</h3>
+  <div class="mockup">
+    <div class="mockup-body" style="padding:12px;background:#f0f0f0;width:170px;">
+      <div style="font-weight:bold;font-size:13px;margin-bottom:8px;">视图切换</div>
+      <button class="mock-button" style="width:100%;margin:2px 0;">每日视图</button>
+      <button class="mock-button" style="width:100%;margin:2px 0;">每周视图</button>
+      <div style="border-top:1px solid #ccc;margin:6px 0;"></div>
+      <button class="mock-button" style="width:100%;margin:2px 0;background:#5bc0de;color:#fff;">已完成项目</button>
+      <button class="mock-button" style="width:100%;margin:2px 0;background:#999;color:#fff;">🗑 废弃任务</button>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>2. 废弃任务视图</h3>
+  <div class="mockup">
+    <div class="mockup-header">点击"废弃任务"后，主区域展示</div>
+    <div class="mockup-body" style="padding:12px;">
+      <div style="font-weight:bold;font-size:14px;margin-bottom:8px;">🗑 废弃任务</div>
+      <table style="width:100%;border-collapse:collapse;">
+        <tr style="background:#f5f5f5;">
+          <th style="padding:8px;text-align:left;border-bottom:1px solid #ddd;">标题</th>
+          <th style="padding:8px;text-align:left;border-bottom:1px solid #ddd;">安排日期</th>
+          <th style="padding:8px;text-align:left;border-bottom:1px solid #ddd;">等级</th>
+          <th style="padding:8px;text-align:left;border-bottom:1px solid #ddd;">废弃原因</th>
+          <th style="padding:8px;text-align:left;border-bottom:1px solid #ddd;">操作</th>
+        </tr>
+        <tr>
+          <td style="padding:8px;border-bottom:1px solid #eee;color:#999;text-decoration:line-through;">旧版重构</td>
+          <td style="padding:8px;border-bottom:1px solid #eee;">2026-05-20</td>
+          <td style="padding:8px;border-bottom:1px solid #eee;"><span style="background:#f0ad4e;color:#fff;padding:1px 6px;border-radius:3px;font-size:10px;">中</span></td>
+          <td style="padding:8px;border-bottom:1px solid #eee;">需求变更，不再需要</td>
+          <td style="padding:8px;border-bottom:1px solid #eee;"><button class="mock-button" style="font-size:11px;padding:2px 8px;">恢复</button></td>
+        </tr>
+        <tr>
+          <td style="padding:8px;border-bottom:1px solid #eee;color:#999;text-decoration:line-through;">性能优化</td>
+          <td style="padding:8px;border-bottom:1px solid #eee;">2026-05-18</td>
+          <td style="padding:8px;border-bottom:1px solid #eee;"><span style="background:#d9534f;color:#fff;padding:1px 6px;border-radius:3px;font-size:10px;">高</span></td>
+          <td style="padding:8px;border-bottom:1px solid #eee;">技术方案不可行</td>
+          <td style="padding:8px;border-bottom:1px solid #eee;"><button class="mock-button" style="font-size:11px;padding:2px 8px;">恢复</button></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>3. 详情面板 — 新增"废弃"Tab</h3>
+  <div class="mockup">
+    <div class="mockup-header">详情面板 TabPane 增加第三个 Tab</div>
+    <div class="mockup-body" style="padding:12px;">
+      <div style="display:flex;border-bottom:2px solid #ddd;margin-bottom:8px;">
+        <div style="padding:6px 12px;border-bottom:2px solid #4a90d9;color:#4a90d9;">基本信息</div>
+        <div style="padding:6px 12px;color:#888;">责任人</div>
+        <div style="padding:6px 12px;color:#888;">废弃</div>
+      </div>
+      <div style="padding:8px;">
+        <p style="color:#d9534f;font-size:13px;margin-bottom:8px;">⚠ 此操作将废弃该任务，任务将移至废弃列表</p>
+        <label style="font-size:12px;">废弃原因：</label>
+        <textarea class="mock-input" style="width:100%;height:80px;margin-top:4px;" placeholder="请填写废弃原因..."></textarea>
+        <button class="mock-button" style="margin-top:8px;background:#d9534f;color:#fff;width:100%;">确认废弃</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>4. 恢复流程</h3>
+  <div class="mockup">
+    <div class="mockup-header">点击"恢复"按钮后弹出对话框</div>
+    <div class="mockup-body" style="padding:16px;">
+      <div style="border:1px solid #ddd;border-radius:6px;padding:16px;">
+        <h4 style="margin:0 0 12px 0;">恢复任务 "旧版重构"</h4>
+        <p style="color:#888;font-size:12px;margin-bottom:12px;">恢复时将重置所有时间字段</p>
+
+        <div style="margin-bottom:8px;">
+          <label style="font-size:12px;font-weight:bold;">安排日期（自动设为今天，不可修改）</label>
+          <div style="background:#f5f5f5;padding:6px 10px;border-radius:3px;margin-top:2px;">2026-05-26（今天）</div>
+        </div>
+
+        <div style="margin-bottom:8px;">
+          <label style="font-size:12px;font-weight:bold;">截止日期</label>
+          <input class="mock-input" style="width:100%;margin-top:2px;" type="date">
+        </div>
+
+        <div style="margin-bottom:8px;">
+          <label style="font-size:12px;font-weight:bold;">提醒时间</label>
+          <div style="display:flex;gap:4px;margin-top:2px;">
+            <input class="mock-input" style="flex:1;" type="date">
+            <input class="mock-input" style="width:50px;" placeholder="时">
+            <input class="mock-input" style="width:50px;" placeholder="分">
+          </div>
+        </div>
+
+        <p style="color:#888;font-size:11px;">责任人截止时间将全部清空，需重新设置</p>
+
+        <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end;">
+          <button class="mock-button">取消</button>
+          <button class="mock-button" style="background:#5cb85c;color:#fff;">确认恢复</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>5. 数据模型改动</h3>
+  <table style="width:100%;border-collapse:collapse;">
+    <tr style="border-bottom:1px solid #ddd;">
+      <th style="text-align:left;padding:8px;">Task 新增字段</th>
+      <th style="text-align:left;padding:8px;">类型</th>
+      <th style="text-align:left;padding:8px;">说明</th>
+    </tr>
+    <tr style="border-bottom:1px solid #eee;">
+      <td style="padding:8px;"><code>isAbandoned</code></td>
+      <td style="padding:8px;">boolean</td>
+      <td style="padding:8px;">是否已废弃</td>
+    </tr>
+    <tr>
+      <td style="padding:8px;"><code>abandonReason</code></td>
+      <td style="padding:8px;">String</td>
+      <td style="padding:8px;">废弃原因文本</td>
+    </tr>
+  </table>
+</div>
