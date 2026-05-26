@@ -151,6 +151,10 @@ public class MainController implements Initializable {
         initializeCompletedTable();
         initializeAbandonedTable();
 
+        syncCommitBtn.setTooltip(new Tooltip("本地保存并提交"));
+        syncPushBtn.setTooltip(new Tooltip("推送到远程仓库"));
+        syncPullBtn.setTooltip(new Tooltip("从远程仓库拉取"));
+
         SyncService.init(status -> {});
     }
 
@@ -255,6 +259,12 @@ public class MainController implements Initializable {
         }
     }
 
+    private Integer parseIntSafe(String s) {
+        if (s == null || s.trim().isEmpty()) return null;
+        try { return Integer.parseInt(s.trim()); }
+        catch (NumberFormatException e) { return null; }
+    }
+
     private boolean isTaskOverdue(Task task) {
         return task.getDeadline() != null
                 && task.getDeadline().isBefore(LocalDate.now())
@@ -300,7 +310,14 @@ public class MainController implements Initializable {
 
         LocalDate scheduled = detailScheduledTime.getValue();
         LocalDate deadline = detailDeadline.getValue();
-        if (deadline != null && scheduled != null && deadline.isBefore(scheduled)) {
+        if (deadline == null) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("校验失败");
+            alert.setHeaderText("截止日期不能为空");
+            alert.show();
+            return;
+        }
+        if (scheduled != null && deadline.isBefore(scheduled)) {
             Alert alert = new Alert(Alert.AlertType.WARNING);
             alert.setTitle("校验失败");
             alert.setHeaderText("截止日期不能早于安排日期");
@@ -315,8 +332,8 @@ public class MainController implements Initializable {
 
         // Build reminderDateTime from DatePicker + hour/minute ComboBoxes
         LocalDate reminderDate = reminderDatePicker.getValue();
-        Integer reminderHour = reminderHourCombo.getValue();
-        Integer reminderMinute = reminderMinuteCombo.getValue();
+        Integer reminderHour = parseIntSafe(reminderHourField.getText());
+        Integer reminderMinute = parseIntSafe(reminderMinuteField.getText());
         LocalDateTime newReminder = null;
         if (reminderDate != null && reminderHour != null && reminderMinute != null) {
             newReminder = LocalDateTime.of(reminderDate, LocalTime.of(reminderHour, reminderMinute));
@@ -345,8 +362,8 @@ public class MainController implements Initializable {
         a.setName(name);
         a.setResponsibility(assigneeRespField.getText().trim());
         LocalDate d = assigneeDeadlineDatePicker.getValue();
-        Integer h = assigneeDeadlineHourCombo.getValue();
-        Integer m = assigneeDeadlineMinuteCombo.getValue();
+        Integer h = parseIntSafe(assigneeDeadlineHourField.getText());
+        Integer m = parseIntSafe(assigneeDeadlineMinuteField.getText());
         if (d != null && h != null && m != null) {
             a.setDeadline(LocalDateTime.of(d, LocalTime.of(h, m)));
         }
@@ -355,8 +372,8 @@ public class MainController implements Initializable {
         assigneeNameField.clear();
         assigneeRespField.clear();
         assigneeDeadlineDatePicker.setValue(null);
-        assigneeDeadlineHourCombo.setValue(null);
-        assigneeDeadlineMinuteCombo.setValue(null);
+        assigneeDeadlineHourField.setText("00");
+        assigneeDeadlineMinuteField.setText("00");
     }
 
     @FXML
@@ -388,12 +405,12 @@ public class MainController implements Initializable {
         LocalDateTime reminder = task.getReminderDateTime();
         if (reminder != null) {
             reminderDatePicker.setValue(reminder.toLocalDate());
-            reminderHourCombo.setValue(reminder.getHour());
-            reminderMinuteCombo.setValue(reminder.getMinute());
+            reminderHourField.setText(String.format("%02d", reminder.getHour()));
+            reminderMinuteField.setText(String.format("%02d", reminder.getMinute()));
         } else {
             reminderDatePicker.setValue(null);
-            reminderHourCombo.setValue(null);
-            reminderMinuteCombo.setValue(null);
+            reminderHourField.setText("00");
+            reminderMinuteField.setText("00");
         }
     }
 
@@ -404,25 +421,77 @@ public class MainController implements Initializable {
         detailDeadline.setValue(null);
         detailNotes.clear();
         reminderDatePicker.setValue(null);
-        reminderHourCombo.setValue(null);
-        reminderMinuteCombo.setValue(null);
+        reminderHourField.setText("00");
+        reminderMinuteField.setText("00");
         priorityCombo.setValue(null);
         assigneeTableView.setItems(FXCollections.observableArrayList());
     }
 
     // ===== 提醒控件 =====
 
+    // Stepper TextFields (replace ComboBoxes)
+    private TextField reminderHourField;
+    private TextField reminderMinuteField;
+    private TextField assigneeDeadlineHourField;
+    private TextField assigneeDeadlineMinuteField;
+    private TextField recoveryDeadlineHourField;
+    private TextField recoveryDeadlineMinuteField;
+
     private void initializeReminderControls() {
-        for (int i = 0; i < 24; i++) {
-            reminderHourCombo.getItems().add(i);
-            assigneeDeadlineHourCombo.getItems().add(i);
-            recoveryDeadlineHour.getItems().add(i);
+        reminderHourField = replaceWithStepper(reminderHourCombo, 0, 23);
+        reminderMinuteField = replaceWithStepper(reminderMinuteCombo, 0, 59);
+        assigneeDeadlineHourField = replaceWithStepper(assigneeDeadlineHourCombo, 0, 23);
+        assigneeDeadlineMinuteField = replaceWithStepper(assigneeDeadlineMinuteCombo, 0, 59);
+        recoveryDeadlineHourField = replaceWithStepper(recoveryDeadlineHour, 0, 23);
+        recoveryDeadlineMinuteField = replaceWithStepper(recoveryDeadlineMinute, 0, 59);
+    }
+
+    private TextField replaceWithStepper(ComboBox<Integer> combo, int min, int max) {
+        TextField tf = new TextField();
+        tf.setPrefWidth(40);
+        tf.setStyle("-fx-font-size: 14px; -fx-font-weight: 600; -fx-alignment: center; -fx-background-radius: 8; -fx-padding: 3 0; -fx-background-color: #f5f5f7; -fx-border-color: transparent;");
+        tf.setText(String.format("%02d", min));
+        tf.setTextFormatter(new javafx.scene.control.TextFormatter<>(change -> {
+            String newText = change.getControlNewText();
+            if (newText.isEmpty()) return change;
+            try {
+                int val = Integer.parseInt(newText);
+                if (val >= min && val <= max) return change;
+            } catch (NumberFormatException ignored) {}
+            return null;
+        }));
+
+        Button minus = new Button("−");
+        minus.setStyle("-fx-background-color: #e0e0e0; -fx-text-fill: #1d1d1f; -fx-font-size: 14px; -fx-font-weight: 600; -fx-background-radius: 12; -fx-min-width: 24; -fx-min-height: 24; -fx-max-width: 24; -fx-max-height: 24; -fx-padding: 0;");
+        minus.setOnAction(e -> {
+            try {
+                int v = Integer.parseInt(tf.getText());
+                v = v <= min ? max : v - 1;
+                tf.setText(String.format("%02d", v));
+            } catch (NumberFormatException ignored) {}
+        });
+
+        Button plus = new Button("+");
+        plus.setStyle("-fx-background-color: #e0e0e0; -fx-text-fill: #1d1d1f; -fx-font-size: 14px; -fx-font-weight: 600; -fx-background-radius: 12; -fx-min-width: 24; -fx-min-height: 24; -fx-max-width: 24; -fx-max-height: 24; -fx-padding: 0;");
+        plus.setOnAction(e -> {
+            try {
+                int v = Integer.parseInt(tf.getText());
+                v = v >= max ? min : v + 1;
+                tf.setText(String.format("%02d", v));
+            } catch (NumberFormatException ignored) {}
+        });
+
+        HBox stepper = new HBox(2, minus, tf, plus);
+        stepper.setAlignment(Pos.CENTER);
+        stepper.setStyle("-fx-background-color: #f5f5f7; -fx-background-radius: 8; -fx-padding: 1 3;");
+
+        javafx.scene.Node parent = combo.getParent();
+        if (parent instanceof javafx.scene.layout.Pane) {
+            javafx.scene.layout.Pane pane = (javafx.scene.layout.Pane) parent;
+            int idx = pane.getChildren().indexOf(combo);
+            pane.getChildren().set(idx, stepper);
         }
-        for (int i = 0; i < 60; i++) {
-            reminderMinuteCombo.getItems().add(i);
-            assigneeDeadlineMinuteCombo.getItems().add(i);
-            recoveryDeadlineMinute.getItems().add(i);
-        }
+        return tf;
     }
 
     public void setNotificationHelper(NotificationHelper notifier) {
@@ -538,7 +607,7 @@ public class MainController implements Initializable {
             completedListContainer.setVisible(false);
             abandonedListContainer.setVisible(true);
             completedViewBtn.setText("已完成项目");
-            completedViewBtn.setStyle("-fx-background-color: #5bc0de; -fx-text-fill: white;");
+            completedViewBtn.setStyle("-fx-background-color: #f5f5f7; -fx-text-fill: #1d1d1f; -fx-font-size: 14px; -fx-font-weight: 400; -fx-border-color: #e0e0e0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 18;");
             abandonedViewBtn.setText("返回任务");
             abandonedViewBtn.setStyle("-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: 400; -fx-background-radius: 20; -fx-padding: 8 18;");
             refreshAbandonedView();
@@ -613,8 +682,8 @@ public class MainController implements Initializable {
         recoveryScheduledLabel.setText(LocalDate.now().toString() + "（今天）");
         LocalDateTime defaultDeadline = LocalDateTime.now().plusHours(6);
         recoveryDeadlineDate.setValue(defaultDeadline.toLocalDate());
-        recoveryDeadlineHour.setValue(defaultDeadline.getHour());
-        recoveryDeadlineMinute.setValue(defaultDeadline.getMinute());
+        recoveryDeadlineHourField.setText(String.format("%02d", defaultDeadline.getHour()));
+        recoveryDeadlineMinuteField.setText(String.format("%02d", defaultDeadline.getMinute()));
         recoveryEditor.setVisible(true);
         recoveryEditor.setManaged(true);
         abandonedTableView.refresh();
@@ -624,8 +693,8 @@ public class MainController implements Initializable {
     private void confirmRecovery() {
         if (recoveringTask == null) return;
         if (recoveryDeadlineDate.getValue() == null
-                || recoveryDeadlineHour.getValue() == null
-                || recoveryDeadlineMinute.getValue() == null) {
+                || recoveryDeadlineHourField.getText().isEmpty()
+                || recoveryDeadlineMinuteField.getText().isEmpty()) {
             Alert warn = new Alert(Alert.AlertType.WARNING);
             warn.setTitle("无法恢复");
             warn.setHeaderText("请设置截止日期（必须精确到分钟）");
@@ -639,11 +708,13 @@ public class MainController implements Initializable {
         recoveringTask.setDeadline(recoveryDeadlineDate.getValue());
         recoveringTask.setReminderDateTime(LocalDateTime.of(
                 recoveryDeadlineDate.getValue(),
-                LocalTime.of(recoveryDeadlineHour.getValue(), recoveryDeadlineMinute.getValue())));
+                LocalTime.of(Integer.parseInt(recoveryDeadlineHourField.getText()),
+                        Integer.parseInt(recoveryDeadlineMinuteField.getText()))));
         recoveringTask.setReminderNotified(false);
         LocalDateTime assigneeDeadline = LocalDateTime.of(
                 recoveryDeadlineDate.getValue(),
-                LocalTime.of(recoveryDeadlineHour.getValue(), recoveryDeadlineMinute.getValue()));
+                LocalTime.of(Integer.parseInt(recoveryDeadlineHourField.getText()),
+                        Integer.parseInt(recoveryDeadlineMinuteField.getText())));
         for (Assignee a : recoveringTask.getAssignees()) {
             a.setDeadline(assigneeDeadline);
             a.setCompleted(false);
@@ -907,13 +978,14 @@ public class MainController implements Initializable {
                 protected void updateItem(String item, boolean empty) {
                     super.updateItem(item, empty);
                     setText(empty || item == null ? null : item);
+                    setAlignment(Pos.CENTER);
                     updateCellStyle(this, empty);
                 }
             };
             cell.setOnMouseClicked(e -> onAssigneeCellClick(cell));
             return cell;
         });
-        nameCol.setPrefWidth(55);
+        nameCol.setPrefWidth(60);
 
         respCol = new TableColumn<>("事项");
         respCol.setCellValueFactory(new PropertyValueFactory<>("responsibility"));
@@ -923,6 +995,7 @@ public class MainController implements Initializable {
                 protected void updateItem(String item, boolean empty) {
                     super.updateItem(item, empty);
                     setText(empty || item == null ? null : item);
+                    setAlignment(Pos.CENTER);
                     updateCellStyle(this, empty);
                 }
             };
@@ -943,73 +1016,78 @@ public class MainController implements Initializable {
                         setText(item.toLocalDate().toString() + " "
                                 + String.format("%02d:%02d", item.getHour(), item.getMinute()));
                     }
+                    setAlignment(Pos.CENTER);
                     updateCellStyle(this, empty);
                 }
             };
             cell.setOnMouseClicked(e -> onAssigneeCellClick(cell));
             return cell;
         });
-        deadlineCol.setPrefWidth(90);
+        deadlineCol.setPrefWidth(120);
 
-        completedCol = new TableColumn<>("✓");
+        completedCol = new TableColumn<>("是否完成");
         completedCol.setCellValueFactory(new PropertyValueFactory<>("completed"));
-        completedCol.setCellFactory(col -> new TableCell<>() {
-            private final CheckBox cb = new CheckBox();
-            {
-                cb.setOnAction(e -> {
-                    Assignee a = getTableView().getItems().get(getIndex());
-                    if (a != null) {
-                        a.setCompleted(cb.isSelected());
-                        if (!cb.isSelected() && selectedTask != null && selectedTask.isCompleted()) {
-                            selectedTask.setCompleted(false);
-                        }
-                        assigneeTableView.refresh();
-                        storage.save(allTasks);
-                        refreshTaskList();
-                    }
-                });
-            }
-            @Override
-            protected void updateItem(Boolean item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) { setGraphic(null); }
-                else { cb.setSelected(item); setGraphic(cb); }
-            }
-        });
-        completedCol.setPrefWidth(30);
-        completedCol.setResizable(false);
-
-        deleteCol = new TableColumn<>("删除");
-        deleteCol.setCellFactory(col -> new javafx.scene.control.TableCell<>() {
-            private final Button btn = new Button("删除");
-            {
-                btn.setStyle("-fx-background-color: transparent; -fx-text-fill: #d9534f; -fx-font-size: 11px;");
-                btn.setOnAction(e -> {
-                    Assignee a = getTableView().getItems().get(getIndex());
-                    if (selectedTask != null) {
-                        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-                        confirm.setTitle("确认删除");
-                        confirm.setHeaderText("确定要删除责任人「" + a.getName() + "」吗？");
-                        confirm.showAndWait().ifPresent(response -> {
-                            if (response == ButtonType.OK) {
-                                selectedTask.getAssignees().remove(a);
-                                refreshAssigneeTable();
+        completedCol.setCellFactory(col -> {
+            TableCell<Assignee, Boolean> cell = new TableCell<>() {
+                private final CheckBox cb = new CheckBox();
+                {
+                    cb.setOnAction(e -> {
+                        Assignee a = getTableView().getItems().get(getIndex());
+                        if (a != null) {
+                            a.setCompleted(cb.isSelected());
+                            if (!cb.isSelected() && selectedTask != null && selectedTask.isCompleted()) {
+                                selectedTask.setCompleted(false);
                             }
-                        });
-                    }
-                });
-            }
-            @Override
-            protected void updateItem(Void item, boolean empty) {
-                super.updateItem(item, empty);
-                setGraphic(empty ? null : btn);
-                setAlignment(Pos.CENTER_RIGHT);
-            }
+                            assigneeTableView.refresh();
+                            storage.save(allTasks);
+                            refreshTaskList();
+                        }
+                    });
+                }
+                @Override
+                protected void updateItem(Boolean item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) { setGraphic(null); }
+                    else { cb.setSelected(item); setGraphic(cb); }
+                    setAlignment(Pos.CENTER);
+                }
+            };
+            return cell;
         });
-        deleteCol.setPrefWidth(45);
-        deleteCol.setMaxWidth(45);
-        deleteCol.setStyle("-fx-alignment: CENTER;");
-        deleteCol.setResizable(false);
+        completedCol.setPrefWidth(75);
+
+        deleteCol = new TableColumn<>("操作");
+        deleteCol.setCellFactory(col -> {
+            TableCell<Assignee, Void> cell = new TableCell<>() {
+                private final Button btn = new Button("✕");
+                {
+                    btn.setStyle("-fx-background-color: transparent; -fx-text-fill: #d9534f; -fx-font-size: 14px; -fx-font-weight: 600; -fx-padding: 2 8;");
+                    btn.setTooltip(new Tooltip("删除此责任人"));
+                    btn.setOnAction(e -> {
+                        Assignee a = getTableView().getItems().get(getIndex());
+                        if (selectedTask != null) {
+                            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+                            confirm.setTitle("确认删除");
+                            confirm.setHeaderText("确定要删除责任人「" + a.getName() + "」吗？");
+                            confirm.showAndWait().ifPresent(response -> {
+                                if (response == ButtonType.OK) {
+                                    selectedTask.getAssignees().remove(a);
+                                    refreshAssigneeTable();
+                                }
+                            });
+                        }
+                    });
+                }
+                @Override
+                protected void updateItem(Void item, boolean empty) {
+                    super.updateItem(item, empty);
+                    setGraphic(empty ? null : btn);
+                    setAlignment(Pos.CENTER);
+                }
+            };
+            return cell;
+        });
+        deleteCol.setPrefWidth(50);
 
         assigneeTableView.getColumns().addAll(nameCol, respCol, deadlineCol, completedCol, deleteCol);
         assigneeTableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
@@ -1067,10 +1145,10 @@ public class MainController implements Initializable {
         assigneeDeadlineDatePicker.focusedProperty().addListener((obs, old, focused) -> {
             if (focused) deadlineInlineToDetail();
         });
-        assigneeDeadlineHourCombo.focusedProperty().addListener((obs, old, focused) -> {
+        assigneeDeadlineHourField.focusedProperty().addListener((obs, old, focused) -> {
             if (focused) deadlineInlineToDetail();
         });
-        assigneeDeadlineMinuteCombo.focusedProperty().addListener((obs, old, focused) -> {
+        assigneeDeadlineMinuteField.focusedProperty().addListener((obs, old, focused) -> {
             if (focused) deadlineInlineToDetail();
         });
 
@@ -1095,8 +1173,8 @@ public class MainController implements Initializable {
 
     private void deadlineInlineToDetail() {
         LocalDate d = assigneeDeadlineDatePicker.getValue();
-        Integer h = assigneeDeadlineHourCombo.getValue();
-        Integer m = assigneeDeadlineMinuteCombo.getValue();
+        Integer h = parseIntSafe(assigneeDeadlineHourField.getText());
+        Integer m = parseIntSafe(assigneeDeadlineMinuteField.getText());
         String val = "";
         if (d != null && h != null && m != null) {
             val = LocalDateTime.of(d, LocalTime.of(h, m)).toString();
@@ -1220,14 +1298,14 @@ public class MainController implements Initializable {
                     try {
                         LocalDateTime dt = LocalDateTime.parse(value.trim());
                         assigneeDeadlineDatePicker.setValue(dt.toLocalDate());
-                        assigneeDeadlineHourCombo.setValue(dt.getHour());
-                        assigneeDeadlineMinuteCombo.setValue(dt.getMinute());
+                        assigneeDeadlineHourField.setText(String.format("%02d", dt.getHour()));
+                        assigneeDeadlineMinuteField.setText(String.format("%02d", dt.getMinute()));
                     } catch (Exception ignored) {
                     }
                 } else {
                     assigneeDeadlineDatePicker.setValue(null);
-                    assigneeDeadlineHourCombo.setValue(null);
-                    assigneeDeadlineMinuteCombo.setValue(null);
+                    assigneeDeadlineHourField.setText("00");
+                    assigneeDeadlineMinuteField.setText("00");
                 }
                 break;
         }

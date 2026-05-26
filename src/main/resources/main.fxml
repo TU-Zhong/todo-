@@ -26,7 +26,7 @@
 
     <!-- ===== Sidebar — Parchment ===== -->
     <left>
-        <VBox spacing="12" style="-fx-background-color: #f5f5f7; -fx-padding: 17;" prefWidth="170">
+        <VBox spacing="12" style="-fx-background-color: #f5f5f7; -fx-padding: 17;" prefWidth="190">
             <Label text="视图切换" style="-fx-font-weight: 600; -fx-font-size: 12px; -fx-text-fill: #7a7a7a; -fx-letter-spacing: -0.12px;"/>
 
             <Button text="每日视图" fx:id="dailyViewBtn" maxWidth="Infinity"
@@ -41,7 +41,7 @@
             <Label text="选择日期" style="-fx-font-weight: 600; -fx-font-size: 12px; -fx-text-fill: #7a7a7a; -fx-letter-spacing: -0.12px;"/>
             <DatePicker fx:id="datePicker" maxWidth="Infinity"
                         onAction="#onDateChanged" editable="false"
-                        style="-fx-background-radius: 8;"/>
+                        style="-fx-background-radius: 8; -fx-padding: 5 8; -fx-background-color: #f5f5f7; -fx-border-color: #e0e0e0; -fx-border-radius: 8;"/>
 
             <Separator/>
 
@@ -65,13 +65,13 @@
 
             <HBox spacing="6">
                 <Button fx:id="syncCommitBtn" text="📦" onAction="#doLocalCommit"
-                        style="-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-background-radius: 20; -fx-padding: 6 14;"
+                        style="-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 16px; -fx-background-radius: 20; -fx-padding: 5 0;"
                         maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                 <Button fx:id="syncPushBtn" text="📤" onAction="#doQuickPush"
-                        style="-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-background-radius: 20; -fx-padding: 6 14;"
+                        style="-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 16px; -fx-background-radius: 20; -fx-padding: 5 0;"
                         maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                 <Button fx:id="syncPullBtn" text="📥" onAction="#doQuickPull"
-                        style="-fx-background-color: transparent; -fx-text-fill: #0066cc; -fx-font-size: 14px; -fx-border-color: #0066cc; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 6 14;"
+                        style="-fx-background-color: transparent; -fx-text-fill: #0066cc; -fx-font-size: 16px; -fx-border-color: #0066cc; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 5 0;"
                         maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
             </HBox>
         </VBox>
@@ -107,7 +107,7 @@
 
                     <HBox spacing="8">
                         <TextField fx:id="newTaskInput" promptText="输入新任务标题..." HBox.hgrow="ALWAYS"
-                                   style="-fx-background-radius: 20; -fx-padding: 8 16; -fx-font-size: 14px; -fx-border-color: #e0e0e0; -fx-border-radius: 20;"/>
+                                   style="-fx-background-radius: 8; -fx-padding: 7 12; -fx-font-size: 14px; -fx-background-color: #f5f5f7; -fx-border-color: #e0e0e0; -fx-border-radius: 8;"/>
                         <Button text="新增" onAction="#addTask"
                                 style="-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-background-radius: 20; -fx-padding: 8 22;"/>
                     </HBox>
@@ -143,7 +143,7 @@
                         <HBox spacing="8" alignment="CENTER_LEFT">
                             <Label text="截止日期 *" minWidth="70" style="-fx-font-size: 14px; -fx-text-fill: #d9534f; -fx-font-weight: 600;"/>
                             <DatePicker fx:id="recoveryDeadlineDate" prefWidth="130" editable="false"
-                                        style="-fx-background-radius: 8;"/>
+                                        style="-fx-background-radius: 8; -fx-padding: 5 8; -fx-background-color: #f5f5f7; -fx-border-color: #e0e0e0; -fx-border-radius: 8;"/>
                             <ComboBox fx:id="recoveryDeadlineHour" prefWidth="55" promptText="时"/>
                             <Label text=":"/>
                             <ComboBox fx:id="recoveryDeadlineMinute" prefWidth="55" promptText="分"/>
@@ -173,31 +173,31 @@
                         <VBox spacing="8" style="-fx-padding: 8 0 0 0;">
                             <Label text="标题" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
                             <TextField fx:id="detailTitle" promptText="任务标题"
-                                       style="-fx-background-radius: 8; -fx-padding: 8 12; -fx-font-size: 14px;"/>
+                                       style="-fx-background-radius: 8; -fx-padding: 7 12; -fx-font-size: 14px; -fx-background-color: #f5f5f7; -fx-border-color: #e0e0e0; -fx-border-radius: 8;"/>
 
                             <Label text="安排日期" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
                             <DatePicker fx:id="detailScheduledTime" maxWidth="Infinity" editable="false"
-                                        style="-fx-background-radius: 8;"/>
+                                        style="-fx-background-radius: 8; -fx-padding: 5 8; -fx-background-color: #f5f5f7; -fx-border-color: #e0e0e0; -fx-border-radius: 8;"/>
 
-                            <Label text="截止日期（可选）" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
+                            <Label text="截止日期 *" style="-fx-font-size: 12px; -fx-text-fill: #d9534f; -fx-font-weight: 600;"/>
                             <DatePicker fx:id="detailDeadline" maxWidth="Infinity" editable="false"
-                                        style="-fx-background-radius: 8;"/>
+                                        style="-fx-background-radius: 8; -fx-padding: 5 8; -fx-background-color: #f5f5f7; -fx-border-color: #e0e0e0; -fx-border-radius: 8;"/>
 
                             <Label text="任务等级" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
                             <ComboBox fx:id="priorityCombo" maxWidth="Infinity" promptText="无"
-                                      style="-fx-background-radius: 8;"/>
+                                      style="-fx-background-radius: 8; -fx-padding: 5 8; -fx-font-size: 14px; -fx-background-color: #f5f5f7; -fx-border-color: #e0e0e0; -fx-border-radius: 8;"/>
 
                             <Label text="提醒时间（可选）" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
                             <HBox spacing="8">
                                 <DatePicker fx:id="reminderDatePicker" HBox.hgrow="ALWAYS" maxWidth="Infinity" editable="false"
-                                            style="-fx-background-radius: 8;"/>
+                                            style="-fx-background-radius: 8; -fx-padding: 5 8; -fx-background-color: #f5f5f7; -fx-border-color: #e0e0e0; -fx-border-radius: 8;"/>
                                 <ComboBox fx:id="reminderHourCombo" prefWidth="70" promptText="时"/>
                                 <ComboBox fx:id="reminderMinuteCombo" prefWidth="70" promptText="分"/>
                             </HBox>
 
                             <Label text="备注" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
                             <TextArea fx:id="detailNotes" promptText="任务备注..." VBox.vgrow="ALWAYS" wrapText="true"
-                                      style="-fx-background-radius: 8; -fx-font-size: 14px;"/>
+                                      style="-fx-background-radius: 8; -fx-font-size: 14px; -fx-padding: 8 12; -fx-background-color: #f5f5f7; -fx-border-color: #e0e0e0;"/>
                         </VBox>
                     </Tab>
 
@@ -211,21 +211,21 @@
                                 <HBox spacing="4">
                                     <Label text="姓名" minWidth="40" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
                                     <TextField fx:id="assigneeNameField" HBox.hgrow="ALWAYS"
-                                               style="-fx-background-radius: 8; -fx-padding: 6 10; -fx-font-size: 14px;"/>
+                                               style="-fx-background-radius: 8; -fx-padding: 7 12; -fx-font-size: 14px; -fx-background-color: #f5f5f7; -fx-border-color: #e0e0e0; -fx-border-radius: 8;"/>
                                 </HBox>
                                 <HBox spacing="4">
                                     <Label text="事项" minWidth="40" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
                                     <TextField fx:id="assigneeRespField" HBox.hgrow="ALWAYS"
-                                               style="-fx-background-radius: 8; -fx-padding: 6 10; -fx-font-size: 14px;"/>
+                                               style="-fx-background-radius: 8; -fx-padding: 7 12; -fx-font-size: 14px; -fx-background-color: #f5f5f7; -fx-border-color: #e0e0e0; -fx-border-radius: 8;"/>
                                 </HBox>
                                 <HBox spacing="4">
                                     <Label text="截止" minWidth="40" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
                                     <DatePicker fx:id="assigneeDeadlineDatePicker" prefWidth="110" editable="false"
-                                                style="-fx-background-radius: 8;"/>
+                                                style="-fx-background-radius: 8; -fx-padding: 5 8; -fx-background-color: #f5f5f7; -fx-border-color: #e0e0e0; -fx-border-radius: 8;"/>
                                     <ComboBox fx:id="assigneeDeadlineHourCombo" prefWidth="55" promptText="时"/>
                                     <ComboBox fx:id="assigneeDeadlineMinuteCombo" prefWidth="55" promptText="分"/>
                                     <Button text="+" onAction="#addAssignee"
-                                            style="-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-weight: 600; -fx-font-size: 14px; -fx-background-radius: 20; -fx-padding: 4 12;"/>
+                                            style="-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-weight: 600; -fx-font-size: 14px; -fx-background-radius: 8; -fx-padding: 5 14;"/>
                                 </HBox>
                             </VBox>
                         </VBox>
@@ -236,7 +236,7 @@
                             <Label text="废弃原因" style="-fx-font-size: 12px; -fx-text-fill: #7a7a7a;"/>
                             <TextArea fx:id="abandonReasonField" promptText="请填写废弃原因..."
                                       VBox.vgrow="ALWAYS" wrapText="true" prefHeight="100"
-                                      style="-fx-background-radius: 8; -fx-font-size: 14px;"/>
+                                      style="-fx-background-radius: 8; -fx-font-size: 14px; -fx-padding: 8 12; -fx-background-color: #f5f5f7; -fx-border-color: #e0e0e0;"/>
                             <Button text="确认废弃" maxWidth="Infinity" onAction="#doAbandon"
                                     style="-fx-background-color: transparent; -fx-text-fill: #d9534f; -fx-font-size: 14px; -fx-font-weight: 400; -fx-border-color: #d9534f; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 8 22;"/>
                         </VBox>

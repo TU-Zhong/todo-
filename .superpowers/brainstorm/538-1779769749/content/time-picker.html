@@ -1,0 +1,90 @@
+<h2>时间选择器 Apple 风格改造</h2>
+<p class="subtitle">替换当前粗糙的 ComboBox，选择更优雅的输入方式</p>
+
+<div class="section">
+  <h3>当前样式 — ComboBox 下拉框</h3>
+  <div class="mockup">
+    <div class="mockup-body" style="padding:16px;display:flex;gap:8px;align-items:center;">
+      <span style="font-size:13px;color:#7a7a7a;">提醒时间</span>
+      <input class="mock-input" style="width:120px;" type="date">
+      <select class="mock-input" style="width:55px;padding:4px;"><option>00</option></select>
+      <select class="mock-input" style="width:55px;padding:4px;"><option>00</option></select>
+    </div>
+  </div>
+</div>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>HH:mm 文本输入框</h3>
+      <p>单个输入框，用户直接输入 HH:mm 格式。干净、极简，最 Apple</p>
+      <div class="mockup">
+        <div class="mockup-body" style="padding:12px;display:flex;gap:8px;align-items:center;">
+          <span style="font-size:13px;color:#7a7a7a;">提醒时间</span>
+          <input class="mock-input" style="width:120px;border-radius:8px;padding:8px 12px;border:1px solid #e0e0e0;" type="date">
+          <input class="mock-input" style="width:70px;border-radius:8px;padding:8px 12px;border:1px solid #e0e0e0;text-align:center;" placeholder="HH:mm" value="14:30">
+        </div>
+      </div>
+      <div class="pros-cons" style="margin-top:12px;">
+        <div class="pros"><h4>Pros</h4><ul><li>最简洁干净</li><li>只有一个输入框</li><li>输入效率高</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>需要格式校验</li><li>没有滚动选择的直觉感</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Segmented Button Group (Recommended)</h3>
+      <p>用一排胶囊按钮代表常用时间，点击即选。极像 Apple 快捷操作</p>
+      <div class="mockup">
+        <div class="mockup-body" style="padding:12px;">
+          <span style="font-size:13px;color:#7a7a7a;display:block;margin-bottom:8px;">提醒时间</span>
+          <input class="mock-input" style="width:100%;border-radius:8px;padding:8px 12px;border:1px solid #e0e0e0;display:block;margin-bottom:8px;" type="date">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span style="background:#0066cc;color:#fff;padding:5px 14px;border-radius:20px;font-size:13px;cursor:pointer;">09:00</span>
+            <span style="background:#f5f5f7;padding:5px 14px;border-radius:20px;font-size:13px;cursor:pointer;">12:00</span>
+            <span style="background:#f5f5f7;padding:5px 14px;border-radius:20px;font-size:13px;cursor:pointer;">14:00</span>
+            <span style="background:#f5f5f7;padding:5px 14px;border-radius:20px;font-size:13px;cursor:pointer;">17:00</span>
+            <span style="background:#f5f5f7;padding:5px 14px;border-radius:20px;font-size:13px;cursor:pointer;">20:00</span>
+            <span style="background:#f5f5f7;border:1px dashed #ccc;padding:5px 14px;border-radius:20px;font-size:13px;cursor:pointer;color:#999;">+ 自定义</span>
+          </div>
+        </div>
+      </div>
+      <div class="pros-cons" style="margin-top:12px;">
+        <div class="pros"><h4>Pros</h4><ul><li>最快操作：一键选时间</li><li>视觉上非常 Apple（胶囊标签）</li><li>不需要 dropdown</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>只能选预设时间</li><li>自定义时间需要额外 UI</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Up/Down Stepper（±按钮）</h3>
+      <p>仿 macOS 时间选择器，用 ± 按钮增减小时和分钟</p>
+      <div class="mockup">
+        <div class="mockup-body" style="padding:12px;display:flex;gap:8px;align-items:center;">
+          <span style="font-size:13px;color:#7a7a7a;">提醒时间</span>
+          <input class="mock-input" style="width:120px;border-radius:8px;" type="date">
+          <div style="display:flex;align-items:center;gap:2px;background:#f5f5f7;border-radius:11px;padding:4px;">
+            <button class="mock-button" style="width:28px;height:28px;border-radius:50%;padding:0;line-height:1;">−</button>
+            <span style="width:32px;text-align:center;font-size:15px;font-weight:600;">14</span>
+            <button class="mock-button" style="width:28px;height:28px;border-radius:50%;padding:0;line-height:1;">+</button>
+          </div>
+          <span style="font-size:15px;font-weight:600;">:</span>
+          <div style="display:flex;align-items:center;gap:2px;background:#f5f5f7;border-radius:11px;padding:4px;">
+            <button class="mock-button" style="width:28px;height:28px;border-radius:50%;padding:0;line-height:1;">−</button>
+            <span style="width:32px;text-align:center;font-size:15px;font-weight:600;">30</span>
+            <button class="mock-button" style="width:28px;height:28px;border-radius:50%;padding:0;line-height:1;">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="pros-cons" style="margin-top:12px;">
+        <div class="pros"><h4>Pros</h4><ul><li>macOS 原生感</li><li>精确调节</li><li>不需要弹窗</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>占用空间较大</li><li>调节慢（需要多次点击）</li></ul></div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -49,7 +49,9 @@ public class Main extends Application {
         });
 
         primaryStage.setTitle("Todo - 任务管理");
-        primaryStage.setScene(new Scene(root));
+        Scene scene = new Scene(root);
+        scene.getStylesheets().add(getClass().getResource("/styles.css").toExternalForm());
+        primaryStage.setScene(scene);
         primaryStage.show();
     }
 
