@@ -10,7 +10,7 @@ public class Task {
     private String id;
     private String title;
     private LocalDate scheduledTime;
-    private LocalDate deadline;
+    private LocalDateTime deadline;
     private boolean isCompleted;
     private String notes;
     private LocalDateTime reminderDateTime;
@@ -51,8 +51,8 @@ public class Task {
     public LocalDate getScheduledTime() { return scheduledTime; }
     public void setScheduledTime(LocalDate scheduledTime) { this.scheduledTime = scheduledTime; }
 
-    public LocalDate getDeadline() { return deadline; }
-    public void setDeadline(LocalDate deadline) { this.deadline = deadline; }
+    public LocalDateTime getDeadline() { return deadline; }
+    public void setDeadline(LocalDateTime deadline) { this.deadline = deadline; }
 
     public boolean isCompleted() { return isCompleted; }
     public void setCompleted(boolean completed) { isCompleted = completed; }

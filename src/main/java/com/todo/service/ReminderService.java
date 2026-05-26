@@ -42,7 +42,8 @@ public class ReminderService {
                 snapshot = new ArrayList<>(allTasks);
             }
             for (Task task : snapshot) {
-                if (!task.isReminderNotified()
+                if (!task.isCompleted() && !task.isAbandoned()
+                        && !task.isReminderNotified()
                         && task.getReminderDateTime() != null
                         && !task.getReminderDateTime().isAfter(now)) {
                     notifier.show(task);
@@ -50,7 +51,8 @@ public class ReminderService {
                     changed = true;
                 }
                 for (Assignee assignee : task.getAssignees()) {
-                    if (assignee.getDeadline() != null
+                    if (!task.isCompleted() && !task.isAbandoned()
+                            && assignee.getDeadline() != null
                             && !assignee.isReminderNotified()
                             && !assignee.getDeadline().isAfter(now)) {
                         notifier.show(task, assignee);

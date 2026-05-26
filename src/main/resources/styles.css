@@ -10,6 +10,7 @@
     -fx-font-size: 14px;
     -fx-text-fill: #1d1d1f;
     -fx-prompt-text-fill: #7a7a7a;
+    -fx-min-height: 30;
 }
 .text-field:focused {
     -fx-border-color: #0066cc;
@@ -46,6 +47,7 @@
     -fx-border-radius: 8;
     -fx-padding: 0;
     -fx-font-size: 14px;
+    -fx-min-height: 30;
 }
 .combo-box .text-field {
     -fx-background-color: transparent;
@@ -70,22 +72,30 @@
 }
 
 /* ComboBox popup */
-.combo-box-popup .list-view {
+.combo-box-popup {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+}
+.combo-box-popup > .list-view {
     -fx-background-color: #ffffff;
     -fx-background-radius: 8;
     -fx-border-color: #e0e0e0;
     -fx-border-radius: 8;
-    -fx-padding: 4;
+    -fx-padding: 6;
 }
-.combo-box-popup .list-cell {
+.combo-box-popup > .list-view .list-cell {
     -fx-background-color: transparent;
     -fx-padding: 6 12;
     -fx-font-size: 14px;
     -fx-text-fill: #1d1d1f;
-}
-.combo-box-popup .list-cell:hover {
-    -fx-background-color: #f5f5f7;
     -fx-background-radius: 5;
+}
+.combo-box-popup > .list-view .list-cell:hover {
+    -fx-background-color: #f5f5f7;
+}
+.combo-box-popup > .list-view .list-cell:selected {
+    -fx-background-color: #e8f0fe;
 }
 
 /* DatePicker — unified look */
@@ -95,12 +105,25 @@
     -fx-border-color: #e0e0e0;
     -fx-border-radius: 8;
     -fx-padding: 0;
+    -fx-min-height: 30;
 }
 .date-picker .text-field {
     -fx-background-color: transparent;
     -fx-background-radius: 8 0 0 8;
     -fx-border-color: transparent;
     -fx-padding: 7 12;
+    -fx-min-height: 30;
+}
+
+/* ComboBox — transparent outer, style the inner */
+.combo-box {
+    -fx-background-color: #f5f5f7;
+    -fx-background-radius: 8;
+    -fx-border-color: #e0e0e0;
+    -fx-border-radius: 8;
+    -fx-padding: 0;
+    -fx-font-size: 14px;
+    -fx-min-height: 30;
 }
 .date-picker .arrow-button {
     -fx-background-color: transparent;
@@ -147,6 +170,12 @@
     -fx-background-color: #e8f0fe;
     -fx-background-radius: 5;
 }
+.list-view .list-cell:selected .label {
+    -fx-text-fill: #1d1d1f;
+}
+.list-view .list-cell:selected .check-box {
+    -fx-text-fill: #1d1d1f;
+}
 
 /* TableView */
 .table-view {
@@ -175,6 +204,9 @@
 .table-row-cell:selected {
     -fx-background-color: #e8f0fe;
 }
+.table-row-cell:selected .table-cell {
+    -fx-text-fill: #1d1d1f;
+}
 
 /* TabPane */
 .tab-pane .tab-header-background {
@@ -184,10 +216,14 @@
     -fx-background-color: transparent;
     -fx-padding: 6 16;
     -fx-font-size: 13px;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
 }
 .tab-pane .tab-header-area .tab:selected {
     -fx-border-color: transparent transparent #0066cc transparent;
     -fx-border-width: 0 0 2 0;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
 }
 
 /* ScrollBar */
@@ -208,6 +244,12 @@
 /* Button base */
 .button {
     -fx-cursor: hand;
+}
+.button:hover {
+    -fx-opacity: 0.85;
+}
+.button:pressed {
+    -fx-opacity: 0.7;
 }
 
 /* Tooltip */

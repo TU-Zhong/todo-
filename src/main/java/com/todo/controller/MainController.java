@@ -54,7 +54,9 @@ public class MainController implements Initializable {
     @FXML private VBox detailPanel;
     @FXML private TextField detailTitle;
     @FXML private DatePicker detailScheduledTime;
-    @FXML private DatePicker detailDeadline;
+    @FXML private DatePicker detailDeadlineDate;
+    @FXML private ComboBox<Integer> detailDeadlineHour;
+    @FXML private ComboBox<Integer> detailDeadlineMinute;
     @FXML private TextArea detailNotes;
     @FXML private DatePicker reminderDatePicker;
     @FXML private ComboBox<Integer> reminderHourCombo;
@@ -86,6 +88,8 @@ public class MainController implements Initializable {
     @FXML private DatePicker recoveryDeadlineDate;
     @FXML private ComboBox<Integer> recoveryDeadlineHour;
     @FXML private ComboBox<Integer> recoveryDeadlineMinute;
+    @FXML private HBox allTasksHeader;
+    @FXML private Label allTasksCountLabel;
     @FXML private VBox overdueCard;
     @FXML private HBox overdueHeader;
     @FXML private Label overdueCountLabel;
@@ -144,7 +148,10 @@ public class MainController implements Initializable {
         refreshTaskList();
 
         priorityCombo.getItems().addAll(null, "高", "中", "低");
-        priorityCombo.setCellFactory(listView -> new PriorityCell());
+        priorityCombo.setCellFactory(listView -> {
+            listView.setStyle("-fx-background-radius: 8; -fx-border-radius: 8; -fx-background-color: #ffffff; -fx-border-color: #e0e0e0; -fx-padding: 4;");
+            return new PriorityCell();
+        });
         priorityCombo.setButtonCell(new PriorityCell());
 
         initializeAssigneeTable();
@@ -227,6 +234,8 @@ public class MainController implements Initializable {
             overdueCard.setManaged(false);
         }
         taskListView.getItems().setAll(filtered);
+        long pendingCount = filtered.stream().filter(t -> !t.isCompleted()).count();
+        allTasksCountLabel.setText("📋 全部任务 (" + pendingCount + ")");
         overdueListView.refresh();
 
         if (previouslySelected != null && filtered.contains(previouslySelected)) {
@@ -267,7 +276,7 @@ public class MainController implements Initializable {
 
     private boolean isTaskOverdue(Task task) {
         return task.getDeadline() != null
-                && task.getDeadline().isBefore(LocalDate.now())
+                && task.getDeadline().isBefore(LocalDateTime.now())
                 && !task.isCompleted();
     }
 
@@ -309,15 +318,25 @@ public class MainController implements Initializable {
         }
 
         LocalDate scheduled = detailScheduledTime.getValue();
-        LocalDate deadline = detailDeadline.getValue();
-        if (deadline == null) {
+        LocalDate deadlineDate = detailDeadlineDate.getValue();
+        if (deadlineDate == null) {
             Alert alert = new Alert(Alert.AlertType.WARNING);
             alert.setTitle("校验失败");
             alert.setHeaderText("截止日期不能为空");
             alert.show();
             return;
         }
-        if (scheduled != null && deadline.isBefore(scheduled)) {
+        Integer dlHour = parseIntSafe(deadlineHourField.getText());
+        Integer dlMin = parseIntSafe(deadlineMinuteField.getText());
+        if (dlHour == null || dlMin == null) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("校验失败");
+            alert.setHeaderText("截止时间不能为空");
+            alert.show();
+            return;
+        }
+        LocalDateTime deadline = LocalDateTime.of(deadlineDate, LocalTime.of(dlHour, dlMin));
+        if (scheduled != null && deadline.toLocalDate().isBefore(scheduled)) {
             Alert alert = new Alert(Alert.AlertType.WARNING);
             alert.setTitle("校验失败");
             alert.setHeaderText("截止日期不能早于安排日期");
@@ -395,7 +414,15 @@ public class MainController implements Initializable {
         }
         detailTitle.setText(task.getTitle());
         detailScheduledTime.setValue(task.getScheduledTime());
-        detailDeadline.setValue(task.getDeadline());
+        if (task.getDeadline() != null) {
+            detailDeadlineDate.setValue(task.getDeadline().toLocalDate());
+            deadlineHourField.setText(String.format("%02d", task.getDeadline().getHour()));
+            deadlineMinuteField.setText(String.format("%02d", task.getDeadline().getMinute()));
+        } else {
+            detailDeadlineDate.setValue(null);
+            deadlineHourField.setText("00");
+            deadlineMinuteField.setText("00");
+        }
         detailNotes.setText(task.getNotes());
         abandonReasonField.setText(task.getAbandonReason() != null ? task.getAbandonReason() : "");
 
@@ -418,7 +445,9 @@ public class MainController implements Initializable {
         selectedTask = null;
         detailTitle.clear();
         detailScheduledTime.setValue(null);
-        detailDeadline.setValue(null);
+        detailDeadlineDate.setValue(null);
+        deadlineHourField.setText("00");
+        deadlineMinuteField.setText("00");
         detailNotes.clear();
         reminderDatePicker.setValue(null);
         reminderHourField.setText("00");
@@ -436,6 +465,8 @@ public class MainController implements Initializable {
     private TextField assigneeDeadlineMinuteField;
     private TextField recoveryDeadlineHourField;
     private TextField recoveryDeadlineMinuteField;
+    private TextField deadlineHourField;
+    private TextField deadlineMinuteField;
 
     private void initializeReminderControls() {
         reminderHourField = replaceWithStepper(reminderHourCombo, 0, 23);
@@ -444,6 +475,8 @@ public class MainController implements Initializable {
         assigneeDeadlineMinuteField = replaceWithStepper(assigneeDeadlineMinuteCombo, 0, 59);
         recoveryDeadlineHourField = replaceWithStepper(recoveryDeadlineHour, 0, 23);
         recoveryDeadlineMinuteField = replaceWithStepper(recoveryDeadlineMinute, 0, 59);
+        deadlineHourField = replaceWithStepper(detailDeadlineHour, 0, 23);
+        deadlineMinuteField = replaceWithStepper(detailDeadlineMinute, 0, 59);
     }
 
     private TextField replaceWithStepper(ComboBox<Integer> combo, int min, int max) {
@@ -481,9 +514,11 @@ public class MainController implements Initializable {
             } catch (NumberFormatException ignored) {}
         });
 
-        HBox stepper = new HBox(2, minus, tf, plus);
+        HBox stepper = new HBox(1, minus, tf, plus);
         stepper.setAlignment(Pos.CENTER);
-        stepper.setStyle("-fx-background-color: #f5f5f7; -fx-background-radius: 8; -fx-padding: 1 3;");
+        stepper.setMinHeight(30);
+        stepper.setMaxHeight(30);
+        stepper.setStyle("-fx-background-color: #f5f5f7; -fx-background-radius: 8; -fx-padding: 2 4;");
 
         javafx.scene.Node parent = combo.getParent();
         if (parent instanceof javafx.scene.layout.Pane) {
@@ -586,15 +621,15 @@ public class MainController implements Initializable {
             completedListContainer.setVisible(true);
             abandonedListContainer.setVisible(false);
             completedViewBtn.setText("返回任务");
-            completedViewBtn.setStyle("-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: 400; -fx-background-radius: 20; -fx-padding: 8 18;");
+            completedViewBtn.setStyle("-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: 400; -fx-background-radius: 8; -fx-padding: 8 18;");
             abandonedViewBtn.setText("废弃任务");
-            abandonedViewBtn.setStyle("-fx-background-color: #f5f5f7; -fx-text-fill: #7a7a7a; -fx-font-size: 14px; -fx-font-weight: 400; -fx-border-color: #e0e0e0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 18;");
+            abandonedViewBtn.setStyle("-fx-background-color: #f0ad4e; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: 400; -fx-background-radius: 8; -fx-padding: 8 18;");
             refreshCompletedView();
         } else {
             taskListContainer.setVisible(true);
             completedListContainer.setVisible(false);
             completedViewBtn.setText("已完成项目");
-            completedViewBtn.setStyle("-fx-background-color: #f5f5f7; -fx-text-fill: #1d1d1f; -fx-font-size: 14px; -fx-font-weight: 400; -fx-border-color: #e0e0e0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 18;");
+            completedViewBtn.setStyle("-fx-background-color: #5cb85c; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: 400; -fx-background-radius: 8; -fx-padding: 8 18;");
         }
     }
 
@@ -607,15 +642,15 @@ public class MainController implements Initializable {
             completedListContainer.setVisible(false);
             abandonedListContainer.setVisible(true);
             completedViewBtn.setText("已完成项目");
-            completedViewBtn.setStyle("-fx-background-color: #f5f5f7; -fx-text-fill: #1d1d1f; -fx-font-size: 14px; -fx-font-weight: 400; -fx-border-color: #e0e0e0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 18;");
+            completedViewBtn.setStyle("-fx-background-color: #5cb85c; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: 400; -fx-background-radius: 8; -fx-padding: 8 18;");
             abandonedViewBtn.setText("返回任务");
-            abandonedViewBtn.setStyle("-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: 400; -fx-background-radius: 20; -fx-padding: 8 18;");
+            abandonedViewBtn.setStyle("-fx-background-color: #0066cc; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: 400; -fx-background-radius: 8; -fx-padding: 8 18;");
             refreshAbandonedView();
         } else {
             taskListContainer.setVisible(true);
             abandonedListContainer.setVisible(false);
             abandonedViewBtn.setText("废弃任务");
-            abandonedViewBtn.setStyle("-fx-background-color: #f5f5f7; -fx-text-fill: #7a7a7a; -fx-font-size: 14px; -fx-font-weight: 400; -fx-border-color: #e0e0e0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 18;");
+            abandonedViewBtn.setStyle("-fx-background-color: #f0ad4e; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: 400; -fx-background-radius: 8; -fx-padding: 8 18;");
         }
     }
 
@@ -705,7 +740,10 @@ public class MainController implements Initializable {
         recoveringTask.setAbandonReason("");
         recoveringTask.setCompleted(false);
         recoveringTask.setScheduledTime(LocalDate.now());
-        recoveringTask.setDeadline(recoveryDeadlineDate.getValue());
+        recoveringTask.setDeadline(LocalDateTime.of(
+                recoveryDeadlineDate.getValue(),
+                LocalTime.of(Integer.parseInt(recoveryDeadlineHourField.getText()),
+                        Integer.parseInt(recoveryDeadlineMinuteField.getText()))));
         recoveringTask.setReminderDateTime(LocalDateTime.of(
                 recoveryDeadlineDate.getValue(),
                 LocalTime.of(Integer.parseInt(recoveryDeadlineHourField.getText()),
@@ -960,9 +998,9 @@ public class MainController implements Initializable {
             } else {
                 setText(item);
                 switch (item) {
-                    case "高": setStyle("-fx-background-color: #d9534f; -fx-text-fill: white;"); break;
-                    case "中": setStyle("-fx-background-color: #f0ad4e; -fx-text-fill: white;"); break;
-                    case "低": setStyle("-fx-background-color: #0066cc; -fx-text-fill: white;"); break;
+                    case "高": setStyle("-fx-background-color: #d9534f; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 2 8;"); break;
+                    case "中": setStyle("-fx-background-color: #f0ad4e; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 2 8;"); break;
+                    case "低": setStyle("-fx-background-color: #0066cc; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 2 8;"); break;
                     default: setStyle(""); break;
                 }
             }

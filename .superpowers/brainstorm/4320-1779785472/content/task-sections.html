@@ -1,0 +1,70 @@
+<h2>任务列表分区设计</h2>
+<p class="subtitle">两个独立区块：已超时 + 全部任务，各带计数</p>
+
+<div class="mockup">
+  <div class="mockup-header">任务列表面板</div>
+  <div class="mockup-body" style="padding:12px;background:#fff;">
+
+    <!-- Overdue section -->
+    <div style="border:1px solid #e0e0e0; border-radius:11px; overflow:hidden; margin-bottom:12px;">
+      <div style="background:#fafafc; padding:8px 14px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="color:#d9534f; font-weight:600; font-size:13px;">⏰ 已超时 (2)</span>
+        <span style="color:#7a7a7a; font-size:11px; cursor:pointer;">▲ 隐藏</span>
+      </div>
+      <div style="padding:4px 0;">
+        <div style="padding:7px 14px; border-left:3px solid #d9534f; display:flex; justify-content:space-between;">
+          <span>☐ 完成需求文档</span>
+          <span style="background:#d9534f;color:#fff;padding:2px 8px;border-radius:11px;font-size:11px;">任务超时</span>
+        </div>
+        <div style="padding:7px 14px; border-left:3px solid #f0ad4e; display:flex; justify-content:space-between;">
+          <span>☐ 设计评审</span>
+          <span style="background:#f0ad4e;color:#fff;padding:2px 8px;border-radius:11px;font-size:11px;">责任人超时</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Normal task section -->
+    <div style="border:1px solid #e0e0e0; border-radius:11px; overflow:hidden;">
+      <div style="background:#fafafc; padding:8px 14px; border-bottom:1px solid #f0f0f0;">
+        <span style="font-weight:600; font-size:13px; color:#1d1d1f;">📋 全部任务 (3)</span>
+        <span style="color:#7a7a7a; font-size:11px; margin-left:8px;">待完成</span>
+      </div>
+      <div style="padding:4px 0;">
+        <div style="padding:7px 14px;">☐ 正常任务 A</div>
+        <div style="padding:7px 14px;">☐ 正常任务 B</div>
+        <div style="padding:7px 14px;">☐ 正常任务 C</div>
+      </div>
+      <div style="padding:8px 14px; border-top:1px solid #f0f0f0;">
+        <input class="mock-input" style="width:75%;display:inline-block;margin-right:8px;" placeholder="输入新任务标题...">
+        <button class="mock-button" style="display:inline-block;">新增</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="section" style="margin-top:16px;">
+  <h3>设计要点</h3>
+  <table style="width:100%;border-collapse:collapse;">
+    <tr style="border-bottom:1px solid #ddd;">
+      <th style="text-align:left;padding:8px;">方面</th>
+      <th style="text-align:left;padding:8px;">说明</th>
+    </tr>
+    <tr style="border-bottom:1px solid #eee;">
+      <td style="padding:8px;">已超时</td>
+      <td style="padding:8px;">所有过期且未完成的任务，可折叠</td>
+    </tr>
+    <tr style="border-bottom:1px solid #eee;">
+      <td style="padding:8px;">全部任务</td>
+      <td style="padding:8px;">超时之外的所有未完成/已完成任务，显示待完成数量</td>
+    </tr>
+    <tr style="border-bottom:1px solid #eee;">
+      <td style="padding:8px;">互斥</td>
+      <td style="padding:8px;">两个列表不重叠 —— 已超时的只出现在超时卡片，不出现在全部任务</td>
+    </tr>
+    <tr>
+      <td style="padding:8px;">选中文字</td>
+      <td style="padding:8px;">CSS 设为保持深色，不随选中变白</td>
+    </tr>
+  </table>
+</div>
