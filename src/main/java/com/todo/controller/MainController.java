@@ -76,9 +76,21 @@ public class MainController implements Initializable {
     @FXML private Button syncCommitBtn;
     @FXML private Button syncPushBtn;
     @FXML private Button syncPullBtn;
+    @FXML private Button abandonedViewBtn;
+    @FXML private VBox abandonedListContainer;
+    @FXML private TableView<Task> abandonedTableView;
+    @FXML private TextArea abandonReasonField;
+    @FXML private VBox recoveryEditor;
+    @FXML private Label recoveryTaskLabel;
+    @FXML private Label recoveryScheduledLabel;
+    @FXML private DatePicker recoveryDeadlineDate;
+    @FXML private ComboBox<Integer> recoveryDeadlineHour;
+    @FXML private ComboBox<Integer> recoveryDeadlineMinute;
+    @FXML private VBox overdueCard;
     @FXML private HBox overdueHeader;
     @FXML private Label overdueCountLabel;
     @FXML private Button overdueToggleBtn;
+    @FXML private ListView<Task> overdueListView;
 
     private TaskStorage storage;
     private List<Task> allTasks;
@@ -87,6 +99,9 @@ public class MainController implements Initializable {
     private ReminderService reminderService;
     private NotificationHelper notifier;
     private boolean showingCompleted = false;
+    private boolean showingAbandoned = false;
+    private Task recoveringTask;
+    private Task recoveredTask;
     private boolean showOverdueSection = true;
 
     // Assignee table columns (fields so cell click handler can access them)
@@ -119,6 +134,11 @@ public class MainController implements Initializable {
             showTaskDetail(newVal);
         });
 
+        overdueListView.setCellFactory(listView -> new TaskCell());
+        overdueListView.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+            showTaskDetail(newVal);
+        });
+
         updateViewStyle();
         initializeReminderControls();
         refreshTaskList();
@@ -129,6 +149,7 @@ public class MainController implements Initializable {
 
         initializeAssigneeTable();
         initializeCompletedTable();
+        initializeAbandonedTable();
 
         SyncService.init(status -> {});
     }
@@ -174,27 +195,35 @@ public class MainController implements Initializable {
     private void refreshTaskList() {
         Task previouslySelected = taskListView.getSelectionModel().getSelectedItem();
         List<Task> filtered = filterTasks();
-        if (showOverdueSection && !filtered.isEmpty()
-                && filtered.stream().anyMatch(t -> isTaskOverdue(t) || hasAssigneeOverdue(t))) {
-            List<Task> sorted = new java.util.ArrayList<>(filtered);
-            sorted.sort((a, b) -> {
-                boolean aOd = isTaskOverdue(a) || hasAssigneeOverdue(a);
-                boolean bOd = isTaskOverdue(b) || hasAssigneeOverdue(b);
-                if (aOd && !bOd) return -1;
-                if (!aOd && bOd) return 1;
-                return 0;
-            });
-            taskListView.getItems().setAll(sorted);
-            long count = sorted.stream().filter(t -> isTaskOverdue(t) || hasAssigneeOverdue(t)).count();
-            overdueCountLabel.setText("⏰ 已超时 (" + count + ")");
-            overdueHeader.setVisible(true);
-            overdueHeader.setManaged(true);
-            overdueToggleBtn.setText("▲ 隐藏");
+        List<Task> overdueTasks = allTasks.stream()
+                .filter(t -> !t.isAbandoned() && !t.isCompleted())
+                .filter(t -> isTaskOverdue(t) || hasAssigneeOverdue(t))
+                .collect(Collectors.toList());
+        long overdueCount = overdueTasks.size();
+
+        if (overdueCount > 0) {
+            overdueCountLabel.setText("⏰ 已超时 (" + overdueCount + ")");
+            overdueToggleBtn.setText(showOverdueSection ? "▲ 隐藏" : "▼ 显示");
+            overdueToggleBtn.setStyle(showOverdueSection
+                    ? "-fx-background-color: transparent; -fx-text-fill: #888; -fx-font-size: 12px; -fx-cursor: hand;"
+                    : "-fx-background-color: #d9534f; -fx-text-fill: white; -fx-font-size: 12px; -fx-cursor: hand;");
+            overdueCard.setVisible(true);
+            overdueCard.setManaged(true);
+            if (showOverdueSection) {
+                overdueListView.getItems().setAll(overdueTasks);
+                overdueListView.setVisible(true);
+                overdueListView.setManaged(true);
+            } else {
+                overdueListView.getItems().clear();
+                overdueListView.setVisible(false);
+                overdueListView.setManaged(false);
+            }
         } else {
-            taskListView.getItems().setAll(filtered);
-            overdueHeader.setVisible(false);
-            overdueHeader.setManaged(false);
+            overdueCard.setVisible(false);
+            overdueCard.setManaged(false);
         }
+        taskListView.getItems().setAll(filtered);
+        overdueListView.refresh();
 
         if (previouslySelected != null && filtered.contains(previouslySelected)) {
             taskListView.getSelectionModel().select(previouslySelected);
@@ -213,13 +242,14 @@ public class MainController implements Initializable {
         LocalDate date = datePicker.getValue();
         if (currentView == ViewMode.DAILY) {
             return allTasks.stream()
-                    .filter(t -> t.getScheduledTime().equals(date))
+                    .filter(t -> !t.isAbandoned() && t.getScheduledTime().equals(date))
                     .collect(Collectors.toList());
         } else {
             LocalDate weekStart = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
             LocalDate weekEnd = weekStart.plusDays(6);
             return allTasks.stream()
-                    .filter(t -> !t.getScheduledTime().isBefore(weekStart)
+                    .filter(t -> !t.isAbandoned()
+                            && !t.getScheduledTime().isBefore(weekStart)
                             && !t.getScheduledTime().isAfter(weekEnd))
                     .collect(Collectors.toList());
         }
@@ -301,6 +331,7 @@ public class MainController implements Initializable {
 
         selectedTask.setPriority(priorityCombo.getValue());
 
+        if (selectedTask == recoveredTask) recoveredTask = null;
         storage.save(allTasks);
         refreshTaskList();
     }
@@ -349,6 +380,7 @@ public class MainController implements Initializable {
         detailScheduledTime.setValue(task.getScheduledTime());
         detailDeadline.setValue(task.getDeadline());
         detailNotes.setText(task.getNotes());
+        abandonReasonField.setText(task.getAbandonReason() != null ? task.getAbandonReason() : "");
 
         priorityCombo.setValue(task.getPriority());
         refreshAssigneeTable();
@@ -384,10 +416,12 @@ public class MainController implements Initializable {
         for (int i = 0; i < 24; i++) {
             reminderHourCombo.getItems().add(i);
             assigneeDeadlineHourCombo.getItems().add(i);
+            recoveryDeadlineHour.getItems().add(i);
         }
         for (int i = 0; i < 60; i++) {
             reminderMinuteCombo.getItems().add(i);
             assigneeDeadlineMinuteCombo.getItems().add(i);
+            recoveryDeadlineMinute.getItems().add(i);
         }
     }
 
@@ -473,17 +507,42 @@ public class MainController implements Initializable {
     @FXML
     private void toggleCompletedView() {
         showingCompleted = !showingCompleted;
+        showingAbandoned = false;
         if (showingCompleted) {
             taskListContainer.setVisible(false);
             completedListContainer.setVisible(true);
+            abandonedListContainer.setVisible(false);
             completedViewBtn.setText("返回任务");
             completedViewBtn.setStyle("-fx-background-color: #4a90d9; -fx-text-fill: white;");
+            abandonedViewBtn.setText("🗑 废弃任务");
+            abandonedViewBtn.setStyle("-fx-background-color: #999; -fx-text-fill: white;");
             refreshCompletedView();
         } else {
             taskListContainer.setVisible(true);
             completedListContainer.setVisible(false);
             completedViewBtn.setText("已完成项目");
             completedViewBtn.setStyle("-fx-background-color: #5bc0de; -fx-text-fill: white;");
+        }
+    }
+
+    @FXML
+    private void toggleAbandonedView() {
+        showingAbandoned = !showingAbandoned;
+        showingCompleted = false;
+        if (showingAbandoned) {
+            taskListContainer.setVisible(false);
+            completedListContainer.setVisible(false);
+            abandonedListContainer.setVisible(true);
+            completedViewBtn.setText("已完成项目");
+            completedViewBtn.setStyle("-fx-background-color: #5bc0de; -fx-text-fill: white;");
+            abandonedViewBtn.setText("返回任务");
+            abandonedViewBtn.setStyle("-fx-background-color: #4a90d9; -fx-text-fill: white;");
+            refreshAbandonedView();
+        } else {
+            taskListContainer.setVisible(true);
+            abandonedListContainer.setVisible(false);
+            abandonedViewBtn.setText("🗑 废弃任务");
+            abandonedViewBtn.setStyle("-fx-background-color: #999; -fx-text-fill: white;");
         }
     }
 
@@ -502,17 +561,160 @@ public class MainController implements Initializable {
         LocalDate date = datePicker.getValue();
         if (currentView == ViewMode.DAILY) {
             return allTasks.stream()
-                    .filter(t -> t.isCompleted() && t.getScheduledTime().equals(date))
+                    .filter(t -> !t.isAbandoned() && t.isCompleted() && t.getScheduledTime().equals(date))
                     .collect(Collectors.toList());
         } else {
             LocalDate weekStart = date.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
             LocalDate weekEnd = weekStart.plusDays(6);
             return allTasks.stream()
-                    .filter(t -> t.isCompleted()
+                    .filter(t -> !t.isAbandoned() && t.isCompleted()
                             && !t.getScheduledTime().isBefore(weekStart)
                             && !t.getScheduledTime().isAfter(weekEnd))
                     .collect(Collectors.toList());
         }
+    }
+
+    private void refreshAbandonedView() {
+        List<Task> abandoned = allTasks.stream()
+                .filter(Task::isAbandoned)
+                .collect(Collectors.toList());
+        abandonedTableView.setItems(FXCollections.observableArrayList(abandoned));
+    }
+
+    @FXML
+    private void doAbandon() {
+        if (selectedTask == null) return;
+        String reason = abandonReasonField.getText().trim();
+        if (reason.isEmpty()) {
+            Alert warn = new Alert(Alert.AlertType.WARNING);
+            warn.setTitle("无法废弃");
+            warn.setHeaderText("请填写废弃原因");
+            warn.show();
+            return;
+        }
+        selectedTask.setAbandoned(true);
+        selectedTask.setAbandonReason(reason);
+        storage.save(allTasks);
+        clearDetailPanel();
+        refreshTaskList();
+    }
+
+    @FXML
+    private void doRecover() {
+        Task task = abandonedTableView.getSelectionModel().getSelectedItem();
+        if (task == null || !task.isAbandoned()) return;
+
+        recoveringTask = task;
+        recoveryTaskLabel.setText("正在恢复: " + task.getTitle());
+        recoveryScheduledLabel.setText(LocalDate.now().toString() + "（今天）");
+        LocalDateTime defaultDeadline = LocalDateTime.now().plusHours(6);
+        recoveryDeadlineDate.setValue(defaultDeadline.toLocalDate());
+        recoveryDeadlineHour.setValue(defaultDeadline.getHour());
+        recoveryDeadlineMinute.setValue(defaultDeadline.getMinute());
+        recoveryEditor.setVisible(true);
+        recoveryEditor.setManaged(true);
+        abandonedTableView.refresh();
+    }
+
+    @FXML
+    private void confirmRecovery() {
+        if (recoveringTask == null) return;
+        if (recoveryDeadlineDate.getValue() == null
+                || recoveryDeadlineHour.getValue() == null
+                || recoveryDeadlineMinute.getValue() == null) {
+            Alert warn = new Alert(Alert.AlertType.WARNING);
+            warn.setTitle("无法恢复");
+            warn.setHeaderText("请设置截止日期（必须精确到分钟）");
+            warn.show();
+            return;
+        }
+        recoveringTask.setAbandoned(false);
+        recoveringTask.setAbandonReason("");
+        recoveringTask.setCompleted(false);
+        recoveringTask.setScheduledTime(LocalDate.now());
+        recoveringTask.setDeadline(recoveryDeadlineDate.getValue());
+        recoveringTask.setReminderDateTime(LocalDateTime.of(
+                recoveryDeadlineDate.getValue(),
+                LocalTime.of(recoveryDeadlineHour.getValue(), recoveryDeadlineMinute.getValue())));
+        recoveringTask.setReminderNotified(false);
+        LocalDateTime assigneeDeadline = LocalDateTime.of(
+                recoveryDeadlineDate.getValue(),
+                LocalTime.of(recoveryDeadlineHour.getValue(), recoveryDeadlineMinute.getValue()));
+        for (Assignee a : recoveringTask.getAssignees()) {
+            a.setDeadline(assigneeDeadline);
+            a.setCompleted(false);
+            a.setReminderNotified(false);
+        }
+        storage.save(allTasks);
+        recoveredTask = recoveringTask;
+        recoveringTask = null;
+        recoveryEditor.setVisible(false);
+        recoveryEditor.setManaged(false);
+        abandonedTableView.refresh();
+        refreshAbandonedView();
+        refreshTaskList();
+    }
+
+    @FXML
+    private void cancelRecovery() {
+        recoveringTask = null;
+        recoveryEditor.setVisible(false);
+        recoveryEditor.setManaged(false);
+        abandonedTableView.refresh();
+    }
+
+    private void initializeAbandonedTable() {
+        TableColumn<Task, String> titleCol = new TableColumn<>("标题");
+        titleCol.setCellValueFactory(new PropertyValueFactory<>("title"));
+        titleCol.setPrefWidth(150);
+
+        TableColumn<Task, LocalDate> dateCol = new TableColumn<>("安排日期");
+        dateCol.setCellValueFactory(new PropertyValueFactory<>("scheduledTime"));
+        dateCol.setPrefWidth(90);
+
+        TableColumn<Task, String> priorityCol = new TableColumn<>("等级");
+        priorityCol.setCellValueFactory(new PropertyValueFactory<>("priority"));
+        priorityCol.setPrefWidth(50);
+
+        TableColumn<Task, String> reasonCol = new TableColumn<>("废弃原因");
+        reasonCol.setCellValueFactory(new PropertyValueFactory<>("abandonReason"));
+        reasonCol.setPrefWidth(150);
+
+        TableColumn<Task, Void> recoverCol = new TableColumn<>("操作");
+        recoverCol.setCellFactory(col -> new javafx.scene.control.TableCell<>() {
+            private final Button btn = new Button("恢复");
+            {
+                btn.setStyle("-fx-background-color: #5cb85c; -fx-text-fill: white; -fx-font-size: 11px;");
+                btn.setOnAction(e -> doRecover());
+            }
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty ? null : btn);
+            }
+        });
+        recoverCol.setPrefWidth(60);
+
+        abandonedTableView.getColumns().addAll(titleCol, dateCol, priorityCol, reasonCol, recoverCol);
+        abandonedTableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+
+        abandonedTableView.setRowFactory(tv -> {
+            TableRow<Task> row = new TableRow<>();
+            row.itemProperty().addListener((obs, oldVal, newVal) -> {
+                if (newVal != null && newVal == recoveringTask) {
+                    row.setStyle("-fx-background-color: #ffcc80; -fx-border-color: #ff9800; -fx-border-width: 1;");
+                } else {
+                    row.setStyle("");
+                }
+            });
+            return row;
+        });
+
+        abandonedTableView.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null) {
+                showTaskDetail(newVal);
+            }
+        });
     }
 
     // ===== 自定义 ListCell =====
@@ -556,6 +758,20 @@ public class MainController implements Initializable {
             checkBox.setOnAction(e -> {
                 Task task = getItem();
                 if (task != null) {
+                    boolean nowChecked = checkBox.isSelected();
+                    if (nowChecked && !task.isCompleted()) {
+                        boolean hasUncompleted = task.getAssignees().stream()
+                                .anyMatch(a -> !a.isCompleted());
+                        if (hasUncompleted) {
+                            checkBox.setSelected(false);
+                            Alert warn = new Alert(Alert.AlertType.WARNING);
+                            warn.setTitle("无法完成");
+                            warn.setHeaderText("该任务仍有未完成的责任人");
+                            warn.setContentText("请先将所有责任人标记为完成，再完成该任务。");
+                            warn.show();
+                            return;
+                        }
+                    }
                     task.setCompleted(checkBox.isSelected());
                     storage.save(allTasks);
                     refreshTaskList();
@@ -643,9 +859,13 @@ public class MainController implements Initializable {
                 assigneeOverdueBadge.setVisible(assigneeOd);
 
                 if (taskOd) {
-                    setStyle("-fx-border-color: transparent transparent transparent #d9534f; -fx-border-width: 0 0 0 3;");
+                    setStyle("-fx-border-color: transparent transparent transparent #d9534f; -fx-border-width: 0 0 0 3;"
+                            + (task == recoveredTask ? "-fx-background-color: #ffe0b2;" : ""));
                 } else if (assigneeOd) {
-                    setStyle("-fx-border-color: transparent transparent transparent #f0ad4e; -fx-border-width: 0 0 0 3;");
+                    setStyle("-fx-border-color: transparent transparent transparent #f0ad4e; -fx-border-width: 0 0 0 3;"
+                            + (task == recoveredTask ? "-fx-background-color: #ffe0b2;" : ""));
+                } else if (task == recoveredTask) {
+                    setStyle("-fx-background-color: #ffcc80; -fx-border-color: #ff9800; -fx-border-width: 1; -fx-border-radius: 3;");
                 } else {
                     setStyle("");
                 }
@@ -736,7 +956,12 @@ public class MainController implements Initializable {
                     Assignee a = getTableView().getItems().get(getIndex());
                     if (a != null) {
                         a.setCompleted(cb.isSelected());
+                        if (!cb.isSelected() && selectedTask != null && selectedTask.isCompleted()) {
+                            selectedTask.setCompleted(false);
+                        }
                         assigneeTableView.refresh();
+                        storage.save(allTasks);
+                        refreshTaskList();
                     }
                 });
             }

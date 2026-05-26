@@ -17,6 +17,8 @@ public class Task {
     private boolean reminderNotified;
     private String priority;
     private int order;
+    private boolean isAbandoned;
+    private String abandonReason;
     private List<Assignee> assignees;
 
     public Task() {
@@ -30,6 +32,8 @@ public class Task {
         this.reminderNotified = false;
         this.priority = null;
         this.order = 0;
+        this.isAbandoned = false;
+        this.abandonReason = "";
         this.assignees = new ArrayList<>();
     }
 
@@ -67,6 +71,12 @@ public class Task {
 
     public int getOrder() { return order; }
     public void setOrder(int order) { this.order = order; }
+
+    public boolean isAbandoned() { return isAbandoned; }
+    public void setAbandoned(boolean abandoned) { isAbandoned = abandoned; }
+
+    public String getAbandonReason() { return abandonReason; }
+    public void setAbandonReason(String abandonReason) { this.abandonReason = abandonReason; }
 
     public List<Assignee> getAssignees() { return assignees; }
     public void setAssignees(List<Assignee> assignees) { this.assignees = assignees; }
