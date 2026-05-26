@@ -174,7 +174,27 @@ public class MainController implements Initializable {
     private void refreshTaskList() {
         Task previouslySelected = taskListView.getSelectionModel().getSelectedItem();
         List<Task> filtered = filterTasks();
-        taskListView.getItems().setAll(filtered);
+        if (showOverdueSection && !filtered.isEmpty()
+                && filtered.stream().anyMatch(t -> isTaskOverdue(t) || hasAssigneeOverdue(t))) {
+            List<Task> sorted = new java.util.ArrayList<>(filtered);
+            sorted.sort((a, b) -> {
+                boolean aOd = isTaskOverdue(a) || hasAssigneeOverdue(a);
+                boolean bOd = isTaskOverdue(b) || hasAssigneeOverdue(b);
+                if (aOd && !bOd) return -1;
+                if (!aOd && bOd) return 1;
+                return 0;
+            });
+            taskListView.getItems().setAll(sorted);
+            long count = sorted.stream().filter(t -> isTaskOverdue(t) || hasAssigneeOverdue(t)).count();
+            overdueCountLabel.setText("⏰ 已超时 (" + count + ")");
+            overdueHeader.setVisible(true);
+            overdueHeader.setManaged(true);
+            overdueToggleBtn.setText("▲ 隐藏");
+        } else {
+            taskListView.getItems().setAll(filtered);
+            overdueHeader.setVisible(false);
+            overdueHeader.setManaged(false);
+        }
 
         if (previouslySelected != null && filtered.contains(previouslySelected)) {
             taskListView.getSelectionModel().select(previouslySelected);
