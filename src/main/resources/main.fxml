@@ -16,6 +16,7 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 
 <BorderPane xmlns="http://javafx.com/javafx"
@@ -76,6 +77,15 @@
             <StackPane>
                 <VBox spacing="8" style="-fx-padding: 16;" fx:id="taskListContainer">
                     <Label text="任务列表" style="-fx-font-weight: bold; -fx-font-size: 16px;" fx:id="taskListLabel"/>
+                    <HBox fx:id="overdueHeader" spacing="8" alignment="CENTER_LEFT"
+                          style="-fx-background-color: #fff3f3; -fx-padding: 6 12; -fx-border-color: #f5c6cb; -fx-border-radius: 3; -fx-background-radius: 3;">
+                        <Label fx:id="overdueCountLabel" style="-fx-text-fill: #d9534f; -fx-font-size: 13px;"
+                               text="⏰ 已超时 (0)"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="overdueToggleBtn" text="▲ 隐藏"
+                                style="-fx-background-color: transparent; -fx-text-fill: #888; -fx-font-size: 12px; -fx-cursor: hand;"
+                                onAction="#toggleOverdueSection"/>
+                    </HBox>
                     <ListView fx:id="taskListView" VBox.vgrow="ALWAYS"/>
                     <HBox spacing="8">
                         <TextField fx:id="newTaskInput" promptText="输入新任务标题..." HBox.hgrow="ALWAYS"/>
